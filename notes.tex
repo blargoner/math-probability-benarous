@@ -1,0 +1,1807 @@
+% John Peloquin
+% MATH-GA 2901 (Essentials of Probability)
+% Ben Arous
+% NYU
+% Fall 2024
+% Notes
+\documentclass[letterpaper]{article}
+\usepackage{amsmath,amssymb,amsthm,fourier,enumitem,graphicx}
+\setlist{itemsep=0pt}
+
+\renewcommand{\emptyset}{\varnothing}
+\newcommand{\N}{\mathbb{N}}
+\newcommand{\Z}{\mathbb{Z}}
+\newcommand{\Q}{\mathbb{Q}}
+\newcommand{\R}{\mathbb{R}}
+\newcommand{\CC}{\mathbb{C}}
+
+\renewcommand{\P}{\mathcal{P}}
+\newcommand{\A}{\mathcal{A}}
+\newcommand{\B}{\mathcal{B}}
+\newcommand{\BR}{\B(\R)}
+\newcommand{\C}{\mathcal{C}}
+\newcommand{\F}{\mathcal{F}}
+\newcommand{\E}{\mathbb{E}}
+\renewcommand{\S}{\mathbb{S}}
+
+\newcommand{\tod}{\stackrel{d}{\to}}
+\newcommand{\tow}{\stackrel{w}{\to}}
+\newcommand{\tolong}{\longrightarrow}
+\newcommand{\acc}{\rightarrow}
+\newcommand{\comm}{\leftrightarrow}
+\newcommand{\divides}{\mid}
+
+\newcommand{\union}{\cup}
+\newcommand{\bigunion}{\bigcup}
+\newcommand{\sect}{\cap}
+\newcommand{\bigsect}{\bigcap}
+\newcommand{\mult}{\cdot}
+\newcommand{\dprod}{\cdot}
+\newcommand{\after}{\circ}
+\newcommand{\join}{\vee}
+\newcommand{\meet}{\wedge}
+\newcommand{\ptimes}{\otimes}
+\newcommand{\given}{\mid}
+\newcommand{\grad}{\nabla}
+
+\DeclareMathOperator{\var}{Var}
+\DeclareMathOperator{\cov}{Cov}
+\DeclareMathOperator{\sign}{sign}
+% Distributions
+\DeclareMathOperator{\Bernoulli}{Bernoulli}
+\DeclareMathOperator{\Binomial}{Binomial}
+\DeclareMathOperator{\Poisson}{Poisson}
+\DeclareMathOperator{\Geometric}{Geometric}
+\DeclareMathOperator{\Uniform}{Uniform}
+\DeclareMathOperator{\Exponential}{Exponential}
+\DeclareMathOperator{\Normal}{N}
+\DeclareMathOperator{\Cauchy}{Cauchy}
+
+\renewcommand{\d}{d\!}
+
+\newcommand{\comp}[1]{#1^c}
+\newcommand{\abs}[1]{|#1|}
+\newcommand{\bigabs}[1]{\left|#1\right|}
+\newcommand{\ft}{\widehat}
+\newcommand{\card}[1]{\##1}
+\newcommand{\floor}[1]{\lfloor#1\rfloor}
+
+\newenvironment{lecture}[1]{\goodbreak\begin{flushright}\textsc{#1}\end{flushright}}{}
+
+\theoremstyle{plain}
+\newtheorem*{prop}{Proposition}
+\newtheorem*{thm}{Theorem}
+\newtheorem*{cor}{Corollary}
+% Measure / integration theory
+\newtheorem*{thm:lindelof}{Lindel\"of Lemma}
+\newtheorem*{thm:caratheodory}{Carath\'eodory Extension Theorem}
+\newtheorem*{thm:bct}{Bounded Convergence Theorem}
+\newtheorem*{thm:mct}{Monotone Convergence Theorem}
+\newtheorem*{thm:dct}{Dominated Convergence Theorem}
+\newtheorem*{thm:fatou}{Fatou Lemma}
+\newtheorem*{thm:cov}{Change of Variables Theorem}
+\newtheorem*{thm:density}{Density Theorem}
+\newtheorem*{thm:fubini}{Fubini Theorem}
+% Probability theory
+\newtheorem*{thm:markov}{Markov Inequality}
+\newtheorem*{thm:chebyshev}{Chebyshev Inequality}
+\newtheorem*{thm:bc}{Borel-Cantelli Lemma}
+\newtheorem*{thm:lln}{Law of Large Numbers}
+\newtheorem*{thm:clt}{Central Limit Theorem}
+\newtheorem*{thm:bochner}{Bochner Theorem}
+\newtheorem*{thm:levyinv}{L\'evy Inversion Theorem}
+\newtheorem*{thm:levycont}{L\'evy Continuity Theorem}
+\newtheorem*{thm:helly}{Helly Selection Theorem}
+\newtheorem*{thm:berryesseen}{Berry-Esseen Theorem}
+\newtheorem*{thm:lil}{Law of the Iterated Logarithm}
+% Stochastic processes
+\newtheorem*{thm:markovlim}{Markov Chain Equilibrium Theorem}
+\newtheorem*{thm:markovergo}{Markov Chain Ergodic Theorem}
+\newtheorem*{thm:donsker}{Donsker Invariance Principle}
+
+\theoremstyle{definition}
+\newtheorem*{defn}{Definition}
+\newtheorem*{examp}{Example}
+\newtheorem*{exer}{Exercise}
+\newtheorem*{quest}{Question}
+\newtheorem*{ans}{Answer}
+\newtheorem*{warn}{Warning}
+
+\renewcommand{\arraystretch}{1.5}
+
+\title{Essentials of Probability}
+\author{G\'erard Ben Arous\\New York University\\Notes by John Peloquin}
+\date{Fall~2024\footnote{Notes version: \today. Report any errata to \texttt{john.peloquin@nyu.edu}.}}
+
+\begin{document}
+\maketitle
+\begin{lecture}{September~4, 2024}
+Probability theory has a long history, but it began in earnest in the 1600's with Pascal and Fermat studying games of chance, and Pascal studying the existence of God. In the 1930's it was given a rigorous foundation on the basis of measure theory by Kolmogorov. We will first cover the basics of measure and integration theory, and then develop enough probability theory to prove two major theorems:
+\begin{itemize}
+\item The Law of Large Numbers
+\item The Central Limit Theorem
+\end{itemize}
+We will conclude by taking a brief look at stochastic processes with Markov chains and Brownian motion.
+
+We start with probability distributions (measures) in the discrete context. In the finite case, let \(E=\{x_1,\ldots,x_M\}\) be a finite set of \emph{outcomes}, sets of which are called \emph{events}.
+
+\begin{defn}
+A function \(P:\P(E)\to[0,1]\) is called a \emph{probability distribution} (also a \emph{probability measure}) on~\(E\) if
+\begin{itemize}
+\item \(P(A\union B)=P(A)+P(B)\) if \(A\sect B=\emptyset\) (\emph{finite additivity})
+\item \(P(E)=1\)
+\end{itemize}
+\end{defn}
+\noindent It follows from additivity that \(P(\emptyset)=0\).
+
+Let \(p_i=P(\{x_i\})\in[0,1]\). Then by additivity for \(A\subseteq E\)
+\begin{equation}
+P(A)=\sum_{x_i\in A}P(\{x_i\})=\sum_{x_i\in A}p_i
+\label{eqn:discdist}
+\end{equation}
+In particular \(\sum_{i=1}^M p_i=P(E)=1\). Conversely for any \(p_i\in[0,1]\) with \(\sum_{i=1}^M p_i=1\), \eqref{eqn:discdist}~defines a probability distribution on~\(E\). So in the finite case probabilities of events reduce to probabilities of individual outcomes.
+
+\begin{examp}[Dirac]
+For \(x\in E\), the function \(\delta_x:\P(E)\to\{0,1\}\) defined by \(\delta_x(A)=1_A(x)\), where \(1_A\)~is the indicator function of~\(A\), is the \emph{Dirac distribution} at~\(x\).
+\end{examp}
+
+\begin{examp}[Bernoulli]
+In the case of a single coin toss, \(M=2\), \(E=\{0,1\}\) (here \(0=\text{tails}\) and \(1=\text{heads}\), say), \(p_1=P(\{1\})=p\in[0,1]\) and \(p_2=P(\{0\})=1-p\).
+\end{examp}
+
+\begin{examp}[Bernoulli]
+In the case of \(N\) (independent) coin tosses, \(E=\{0,1\}^N\) and
+\[P(\{(a_1,\ldots,a_N)\})=p^S(1-p)^{N-S}\]
+where \(p\in[0,1]\) is the probability of~\(1\) and \(S\)~is the number of \(1\)'s in \((a_1,\ldots,a_N)\). This is the \emph{Bernoulli distribution} denoted \(\Bernoulli(N,p)\).
+\end{examp}
+
+\begin{examp}[Binomial]
+In the case of \(N\) (independent) coin tosses, let \(X\)~be the total number of~\(1\)'s. Then \(E=\{0,\ldots,N\}\) and
+\[P(X=k)=\binom{N}{k}p^k(1-p)^{N-k}\]
+where again \(p\in[0,1]\) is the probability of~\(1\). By the binomial theorem,
+\[\sum_{k=0}^N\binom{N}{k}p^k(1-p)^{N-k}=(p+(1-p))^N=1\]
+so this is a probability distribution, called the \emph{binomial distribution} and denoted \(\Binomial(N,p)\).
+\end{examp}
+
+\noindent In the countable case, let \(E=\{x_1,x_2,\ldots,x_N,\ldots\}\) be a countable set of outcomes.
+\begin{defn}
+A function \(P:\P(E)\to[0,1]\) is called a \emph{probability distribution} (also a \emph{probability measure}) on~\(E\) if
+\begin{itemize}
+\item \(P(\bigunion_{i=1}^{\infty}A_i)=\sum_{i=1}^{\infty}P(A_i)\) if \(A_i\sect A_j=\emptyset\) for all \(i\ne j\) (\emph{countable additivity})
+\item \(P(E)=1\)
+\end{itemize}
+\end{defn}
+\noindent Again \(P(\emptyset)=0\). If we let \(p_i=P(\{x_i\})\in[0,1]\), then again \eqref{eqn:discdist}~holds and \(\sum_{i=1}^{\infty}p_i=1\). Conversely for any \(p_i\in[0,1]\) with \(\sum_{i=1}^{\infty}p_i=1\), \eqref{eqn:discdist}~defines a probability distribution on~\(E\). So in the countable case again probabilities of events reduce to probabilities of individual outcomes. This is a generalization of the finite case.
+
+\begin{examp}[Poisson]
+Let \(E=\N\) and \(p_k=e^{-\lambda}\lambda^k/k!\) for \(\lambda>0\). Then \(p_k>0\) and
+\[\sum_{k=0}^{\infty}p_k=e^{-\lambda}\sum_{k=0}^{\infty}\frac{\lambda^k}{k!}=e^{-\lambda}e^{\lambda}=1\]
+so this is a probability distribution, the \emph{Poisson distribution} denoted \(\Poisson(\lambda)\). It is the limit of the binomial distribution \(\Binomial(N,p)\) as \(N\to\infty\) and \(Np\to\lambda\). In particular if \(p=\lambda/N\), then
+\[\lim_{N\to\infty}\binom{N}{k}p^k(1-p)^{N-k}=e^{-\lambda}\frac{\lambda^k}{k!}\]
+by Stirling's formula.
+
+Intuitively, the Poisson distribution describes the total number of successes in infinitely many (independent) experiments when the probability of success in each experiment is kept small.
+\end{examp}
+
+\begin{examp}[Geometric]
+Let \(E=\N\) with \(p_0=0\) and \(p_k=(1-p)^{k-1}p\) for \(k\ge 1\) where \(p\in(0,1]\). Then \(p_k\ge 0\) and
+\[\sum_{k=0}^{\infty}p_k=p\sum_{k=0}^{\infty}(1-p)^k=\frac{p}{1-(1-p)}=1\]
+as the sum of a geometric series, so this is a probability distribution, the \emph{Geometric distribution} \(\Geometric(p)\). Intuitively it describes the time of the first success in infinitely many (independent) experiments when the probability of success in each experiment is~\(p\).
+\end{examp}
+
+In the discrete (countable) context, we have seen that \emph{every} subset of outcomes has a probability, which is equal to the sum of the probabilities of the individual outcomes in the subset. What about in the continuous context where we want to work with uncountable sets like \(E=\R,\R^d,[a,b],\ldots\)? For \(E=\R\), one natural idea is to first assign probabilities \(P([a,b])\) for all \(a,b\in\R\) and then extend~\(P\) to all subsets of~\(\R\).
+
+\begin{quest}
+Given \(P([a,b])\) for all \(a,b\in\R\), is it possible to extend \(P\)~to a probability distribution on all of~\(\P(\R)\)?
+\end{quest}
+
+\begin{ans}
+No! To see this requires some set theory which we omit. But this is why we need measure theory. We will instead extend~\(P\) to the Borel subsets of~\(\R\), which form a sufficiently rich collection of subsets for our purposes in probability.
+\end{ans}
+
+\begin{defn}
+Let \(E\)~be any set and \(\F\subseteq\P(E)\). We call~\(\F\) an \emph{algebra} (or \emph{field}) if
+\begin{itemize}
+\item \(\emptyset\in\F\)
+\item \(A\in\F\implies\comp{A}\in\F\)
+\item \(A_1,\ldots,A_m\in\F\implies A_1\union\cdots\union A_m\in\F\)
+\end{itemize}
+We call~\(\F\) a \emph{\(\sigma\)-algebra} (or \emph{\(\sigma\)-field}) if in addition
+\begin{itemize}
+\item \(A_1,A_2,\ldots\in\F\implies\bigunion_{i=1}^{\infty}A_i\in\F\)
+\end{itemize}
+In this case the sets in~\(\F\) are called \emph{\(\F\)-measurable} or simply \emph{measurable}, and the pair \((E,\F)\)~is called a \emph{measurable space}.
+\end{defn}
+\noindent Note if \(\F\)~is an algebra then \(E=\comp{\emptyset}\in\F\), and by De~Morgan's laws \(A_1,\ldots,A_m\in\F\) implies
+\[A_1\sect\cdots\sect A_m=\comp{(\comp{A_1}\union\cdots\union\comp{A_m})}\in\F\]
+Conversely if these properties hold (with the complement property), then \(\F\)~is an algebra. So an algebra is a collection of subsets containing the empty set and the whole set and closed under complements, finite unions, and finite intersections. A \(\sigma\)-algebra is a collection of subsets containing the empty set and the whole set and closed under complements, countable unions, and countable intersections.
+
+\begin{examp}
+\(\F=\{\emptyset,E\}\) is the \emph{trivial \(\sigma\)-algebra}.
+\end{examp}
+
+\begin{examp}
+\(\F=\P(E)\) is the \emph{total \(\sigma\)-algebra}.
+\end{examp}
+
+\begin{examp}[Borel]
+The \emph{Borel \(\sigma\)-algebra} \(\BR\) is the \(\sigma\)-algebra ``generated by'' the open sets in~\(\R\). It is defined by taking \(E=\R\) and \(\C=\{\,\text{open sets}\,\}\) in the exercise below.
+\end{examp}
+
+\begin{exer}
+Show that for any \(\C\subseteq\P(E)\), the intersection of all \(\sigma\)-algebras \(\F\) with \(\C\subseteq\F\subseteq\P(E)\) is a \(\sigma\)-algebra, and is the smallest \(\sigma\)-algebra containing~\(\C\). This is called the \(\sigma\)-algebra \emph{generated by}~\(\C\).
+\end{exer}
+\end{lecture}
+
+\begin{lecture}{September~9, 2024}
+We can now define a general probability distribution.
+\begin{defn}
+Let \((E,\A)\)~be a measurable space. A function \(P:\A\to[0,1]\) is called a \emph{probability distribution} (also a \emph{probability measure}) if
+\begin{itemize}
+\item \(P(\bigunion_{i=1}^{\infty}A_i)=\sum_{i=1}^{\infty}P(A_i)\) if \(A_i\in\A\) for all~\(i\) and \(A_i\sect A_j=\emptyset\) for all \(i\ne j\)
+\item \(P(E)=1\)
+\end{itemize}
+The triple \((E,\A,P)\) is called a \emph{probability space}.
+\end{defn}
+\noindent As before, \(P(\emptyset)=0\).
+
+We saw last time that for \(E=\R\) we cannot take \(\A=\P(\R)\), so we take \(\A=\BR\) the Borel \(\sigma\)-algebra generated by the open sets in~\(\R\). The Borel \(\sigma\)-algebra is also generated by the closed sets, the open intervals, etc. Why the open intervals?
+
+\begin{thm:lindelof}
+Every open set in~\(\R\) is a countable union of open intervals.
+\end{thm:lindelof}
+\begin{proof}
+Every open set is partitioned into connected components, which are open intervals containing distinct rational numbers.
+\end{proof}
+
+\noindent Let \(\B'\)~be the \(\sigma\)-algebra generated by the open intervals. Then \(\B'\subseteq\BR\) since \(\BR\)~is a \(\sigma\)-algebra containing the open intervals (which are open sets) and \(\B'\)~is the smallest such by definition. Conversely \(\BR\subseteq\B'\) since by the lemma every open set is in~\(\B'\), so \(\B'\)~is a \(\sigma\)-algebra containing the open sets and \(\BR\)~is the smallest such by definition. In conclusion, \(\B'=\BR\).
+
+\begin{defn}
+Let \(P\)~be a probability distribution on~\((\R,\BR)\). The function~\(F_P\) defined by
+\[F_P(x)=P((-\infty,x])\]
+is called the \emph{(cumulative) distribution function} of~\(P\).
+\end{defn}
+
+\begin{warn}
+Confusing terminology! A ``probability distribution'' like~\(P\), which is a function, is not the same thing as a ``distribution function'' like~\(F_P\). The function~\(P\) is a set function which assigns probabilities to sets, while \(F_P\)~is a point function which does not assign probabilities to points.
+\end{warn}
+
+\noindent The distribution function \(F=F_P\) has the following properties:
+\begin{itemize}
+\item \(F:\R\to[0,1]\)
+\item \(F\)~is non-decreasing
+\item \(F\)~has left and right limits at every point---by completeness of~\(\R\)!
+\item \(F\)~is right-continuous at every point---since we used \((-\infty,x]\)
+\item \(\lim_{x\to-\infty}F(x)=0\) and \(\lim_{x\to\infty}F(x)=1\)
+\end{itemize}
+
+\noindent Conversely, any function with these properties is a distribution function:
+\begin{thm:caratheodory}[for distribution functions]
+If \(F\)~satisfies these properties, then there exists a unique probability distribution~\(P\) with \(F=F_P\).
+\end{thm:caratheodory}
+\noindent We omit the proof of this theorem.
+
+\begin{examp}[Bernoulli]
+The distribution function for \(\Bernoulli(p)\) looks like this:
+\begin{center}
+\includegraphics[height=1in]{figures/bernoulli_distribution}
+\end{center}
+\end{examp}
+
+\begin{examp}[Uniform]
+The \emph{uniform distribution} on~\([0,1]\) is defined by \(P([a,b])=b-a\) for all \(0\le a\le b\le 1\). The distribution function for~\(P\) looks like this:
+\begin{center}
+\includegraphics[height=1in]{figures/uniform_distribution}
+\end{center}
+\end{examp}
+
+\begin{exer}
+Draw the distribution functions for the other probability distributions we have seen.
+\end{exer}
+
+\noindent Recall that the area under the graph of a nonnegative Riemann integrable function is well approximated by the areas of rectangles, and given by the Riemann integral. The class of Riemann integrable functions includes the continuous and monotone functions.
+
+\begin{examp}
+Let \(f:\R\to[0,\infty)\) be Riemann integrable with \(\int_{-\infty}^{\infty}f(t)\,\d t=1\) (so that in particular \(f\)~is bounded). Define
+\[F(x)=\int_{-\infty}^x f(t)\,\d t\]
+Then \(F\)~is a distribution function, and is continuous.
+
+\begin{exer}
+Verify that \(F\)~satisfies the properties of a distribution function above.
+\end{exer}
+
+\noindent By the theorem, \(F=F_P\) for some probability distribution~\(P\) and
+\[P([a,b])=F(b)-F(a)=\int_a^b f(t)\,\d t\]
+since \([a,b]=(-\infty,b]-(-\infty,a)\) and \(F\)~is continuous at~\(a\). Note if \(f\)~is continuous then \(F\)~is differentiable with \(F'=f\).
+\end{examp}
+
+\begin{defn}
+The function~\(f\) in the prior example is called a \emph{density function} for~\(P\).
+\end{defn}
+
+\begin{warn}
+It is important to recognize the difference between these three concepts: probability distribution, distribution function, and density function. They are each different, although they all give information about probabilities. A density function does not assign probabilities to points, and it is not cumulative. Also, critically, \emph{not every probability distribution has a density function}!
+\end{warn}
+
+\begin{examp}[Uniform]
+A density function for the uniform distribution on~\([0,1]\) looks like this:
+\begin{center}
+\includegraphics[height=1in]{figures/uniform_density}
+\end{center}
+Note the values at the endpoints do not matter (why?).
+\end{examp}
+
+\begin{examp}[Exponential]
+For \(\lambda>0\), define \(f(x)=\lambda e^{-\lambda x}\mult 1_{x\ge 0}\). Since
+\[\int_0^{\infty}\lambda e^{-\lambda t}\,\d t=\lambda\left[\frac{e^{-\lambda t}}{-\lambda}\right]_0^{\infty}=1\]
+it follows that \(f\)~is a density function for a probability distribution which is called the \emph{exponential distribution} and denoted \(\Exponential(\lambda)\). The density function looks like this:
+\begin{center}
+\includegraphics[height=1in]{figures/exponential_density}
+\end{center}
+This distribution is a continuous analogue of the geometric distribution.
+\end{examp}
+
+\begin{examp}[Normal]
+The function
+\[f(x)=\frac{1}{\sqrt{2\pi}}e^{-x^2/2}\]
+is a density function for the \emph{normal distribution} (or \emph{Gaussian} or \emph{Laplace} or \emph{De~Moivre} distribution) \(\Normal(0,1)\) with mean~\(0\) and variance~\(1\). It looks like this:
+\begin{center}
+\includegraphics[height=1in]{figures/normal_density}
+\end{center}
+More generally for \(m\in\R\) and \(\sigma>0\), the function
+\[f(x)=\frac{1}{\sqrt{2\pi}\,\sigma}e^{-(x-m)^2/2\sigma^2}\]
+is the density function for~\(\Normal(m,\sigma^2)\).
+\end{examp}
+
+\noindent The normal distribution is a limit of the binomial distribution in the following sense which we will explore later:
+
+\begin{thm:clt}[preview]
+Let \(X_N\)~be distributed according to \(\Binomial(N,p)\). Then
+\[\frac{X_N-Np}{\sqrt{Np\,(1-p)}}\]
+converges in distribution to \(\Normal(0,1)\).
+\end{thm:clt}
+
+\noindent Informally, this tells us that if we do enough experiments we will know the truth.
+\end{lecture}
+
+\begin{lecture}{September~11, 2024}
+We now define the concept of a random variable.
+
+Recall that if \(E_1,E_2\) are topological spaces, a function \(f:E_1\to E_2\) is continuous if and only if \(f^{-1}(U)\)~is open in~\(E_1\) whenever \(U\)~is open in~\(E_2\). A measurable function satisfies a similar property:
+\begin{defn}
+Let \((E_1,\A_1)\) and \((E_2,\A_2)\) be measurable spaces. A function \(f:E_1\to E_2\) is \emph{measurable} if \(f^{-1}(U)\in\A_1\) whenever \(U\in\A_2\).
+\end{defn}
+
+\begin{examp}
+For a function \(f:(E,\A)\to(\R,\BR)\) it is sufficient to check the condition for open sets (or closed sets, or open intervals, etc.) in~\(\R\) because \(\BR\)~is the smallest \(\sigma\)-algebra containing such things by definition and
+\[\B'=\{\,B\subseteq\R\mid f^{-1}(B)\in\A\,\}\]
+is a \(\sigma\)-algebra.
+\begin{exer}
+Verify that \(\B'\)~is a \(\sigma\)-algebra.
+\end{exer}
+\noindent The class of real-valued measurable functions also enjoys nice closure properties: it is closed under sums, products, absolute values, and limits. We omit the details.
+\end{examp}
+
+\begin{defn}
+Let \((E,\A,P)\)~be a probability space. A measurable function \(f:(E,\A,P)\to(\R,\BR)\) is called a \emph{(real-valued) random variable (r.v.)}.
+\end{defn}
+
+\begin{warn}
+More confusing terminology! A ``variable'' is really a function! Intuitively, a random variable is a quantity whose value is random in the sense that it depends on the outcome of an experiment, so formally it is modeled as a function. In practice, it may not be clear what the probability space is or should be for an application; this is the problem of modeling. But some probability space is always in the background.
+\end{warn}
+
+\begin{defn}
+For a random variable \(X:(E,\A,P)\to(\R,\BR)\), the function \(P_X:\BR\to[0,1]\) defined by
+\[P_X(B)=P(X^{-1}(B))=P(\{\,y\in E\mid X(y)\in B\,\})=P(\{X\in B\})\]
+is the \emph{probability distribution (or law)} of~\(X\).
+\end{defn}
+\begin{exer}
+Verify that \(P_X\)~is a probability distribution on~\((\R,\BR)\).
+\end{exer}
+\noindent The distribution function for~\(P_X\) is
+\[F_X(x)=P_X((-\infty,x])=P(\{X\le x\})\]
+
+We next want to compute the mean (expectation) of a random variable, which requires some integration theory. For \(f:(E,\A,P)\to(\R,\BR)\) measurable, we need to define
+\[\int_E f\,\d P\]
+Recall that for \(E=[a,b]\) with the Riemann integral we partition~\(E\) along the \(x\)-axis to form approximating rectangles for~\(f\), then take a limit of the sums of their areas as the partitions get finer:
+\begin{center}
+\includegraphics[height=2in]{figures/riemann_integral}
+\end{center}
+The problem is that this does not generalize to more complex~\(E\). The solution is to instead partition the \(y\)-axis and measure the subsets of~\(E\) where the values of~\(f\) fall within the subintervals of the partition in order to form approximations:
+\begin{center}
+\includegraphics[height=2in]{figures/lebesgue_integral}
+\end{center}
+Of course, those subsets of~\(E\) must be measurable! This is Lebesgue's idea for the integral which revolutionized all of analysis.
+
+We start with simple functions.
+
+\begin{defn}
+Let \((E,\A)\)~be a measurable space. A function
+\[f(x)=\sum_{i=1}^N\lambda_i 1_{A_i}\qquad(\lambda_i\in\R,A_i\in\A)\]
+where \(1_{A_i}:E\to\R\) is the indicator function of~\(A_i\) in~\(E\), is called a \emph{simple} function.
+\end{defn}
+\begin{exer}
+Verify that simple functions are measurable.
+\end{exer}
+
+\begin{defn}
+Let \(P\)~be a probability distribution on \((E,\A)\). For the simple function~\(f\) above, we define
+\[\int_E f\,\d P=\sum_{i=1}^N\lambda_i P(A_i)\]
+\end{defn}
+
+\noindent In particular for \(A\in\A\),
+\[\boxed{\int_E 1_A\,\d P=P(A)}\]
+which is the fundamental connection between probability and integration.
+
+\begin{exer}
+Verify that the integral is well-defined in that it does not depend on the particular representation of~\(f\) as a simple function: if also \(f=\sum_{j=1}^M\mu_j1_{B_j}\) for \(\mu_j\in\R\) and \(B_j\in\A\), then
+\[\sum_{i=1}^N\lambda_i P(A_i)=\sum_{j=1}^M\mu_j P(B_j)\]
+\end{exer}
+
+\begin{exer}
+Verify that the integral is linear and positive on simple functions:
+\begin{itemize}
+\item If \(f,g\) are simple and \(\lambda,\mu\in\R\), then \(\lambda f+\mu g\) is also simple and
+\[\int_E(\lambda f+\mu g)\,\d P=\lambda\int_E f\,\d P+\mu\int_E g\,\d P\]
+\item If \(f\ge 0\) is simple, then \(\int_E f\,\d P\ge 0\). In particular if \(f\)~is simple then \(\abs{f}\)~is also simple and
+\[\bigabs{\int_E f\,\d P}\le\int_E\abs{f}\,\d P\]
+\end{itemize}
+\end{exer}
+
+\noindent Just as continuous functions are well approximated by step functions, measurable functions are well approximated by simple functions.
+
+\begin{thm}
+If \(f:(E,\A,P)\to(\R,\BR)\) is a bounded measurable function, then \(f\)~is a uniform limit of simple functions.
+\end{thm}
+\begin{proof}
+By the picture above, informally.
+
+More formally, assume \(\abs{f}\le M\). For each~\(N\), partition \([-M,M]\) by the points \(c_0<\cdots<c_N\) equally spaced at~\(2M/N\). Since \(f\)~is measurable,
+\[\{c_i\le f\le c_{i+1}\}=\{\,x\in E\mid c_i\le f(x)\le c_{i+1}\}=f^{-1}([c_i,c_{i+1}])\in\A\]
+Define the simple function
+\[f_N=\sum_{i=0}^{N-1}c_{i+1}1_{c_i\le f\le c_{i+1}}\]
+Then \(f_N\to f\) uniformly as \(N\to\infty\) since \(\abs{f_N-f}\le 2M/N\).
+\end{proof}
+
+\begin{defn}
+For the bounded measurable function~\(f\) in the theorem, we define
+\[\int_E f\,\d P=\lim_{N\to\infty}\int_E f_N\,\d P\]
+\end{defn}
+\noindent This definition is possible because the sequence \(\int_E f_N\,\d P\) is a Cauchy sequence:
+\begin{align*}
+\bigabs{\int_E f_N\,\d P-\int_E f_{N'}\,\d P}&=\bigabs{\int_E(f_N-f_{N'})\,\d P}\\
+	&\le\int_E\abs{f_N-f_{N'}}\,\d P\\
+	&\le 4M/N\qquad(N'\ge N)
+\end{align*}
+
+\begin{exer}
+Verify that the integral is well-defined in that it does not depend on the particular approximating simple functions~\(f_N\).
+\end{exer}
+
+\begin{exer}
+Verify that the integral is linear and positive.
+\end{exer}
+\end{lecture}
+
+\begin{lecture}{September~16, 2024}
+The Lebesgue integral has two main advantages over the Riemann integral: it is more general (it can be defined over any probability space) and it has stronger limit theorems which work under weaker convergence hypotheses.
+
+Recall that a sequence of functions \(f_N:E\to\R\) converges \emph{pointwise} to a function \(f:E\to\R\) if \(\lim_{N\to\infty}\abs{f_N(x)-f(x)}=0\) for all \(x\in E\), and converges \emph{uniformly} to that function if \(\lim_{N\to\infty}\sup_{x\in E}\abs{f_N(x)-f(x)}=0\). We now define additional modes of convergence for measurable functions on a probability space \((E,\A,P)\).
+
+\begin{defn}
+A sequence of measurable functions \(f_N:(E,\A,P)\to(\R,\BR)\) is said to converge \emph{almost everywhere (a.e.)} or \emph{almost surely (a.s.)} to a measurable function \(f:(E,\A,P)\to(\R,\BR)\) if
+\[P(\{\,x\in E\mid\lim_{N\to\infty}f_N(x)=f(x)\,\})=1\]
+or equivalently
+\[P(\comp{\{\,x\in E\mid\lim_{N\to\infty}f_N(x)=f(x)\,\}})=0\]
+It is said to \emph{converge in probability (measure)} if for all \(\epsilon>0\),
+\[\lim_{N\to\infty}P(\{\,x\in E\mid\abs{f_N(x)-f(x)}>\epsilon\,\})=0\]
+\end{defn}
+
+\begin{thm}
+For convergence of measurable functions:
+\[\text{Uniform}\implies\text{Pointwise}\implies\text{Almost everywhere}\implies\text{Probability}\]
+\end{thm}
+\begin{proof}
+The first two implications are trivial.
+
+Suppose \(f_N\to f\) almost everywhere. Let \(\epsilon>0\) and
+\[D_N=\{\,x\in E\mid\abs{f_N(x)-f(x)}>\epsilon\,\}\]
+Observe that
+\[\limsup_{N\to\infty} D_N=\bigsect_{N=1}^{\infty}\bigunion_{M\ge N}D_M\subseteq\comp{\{\,x\in E\mid\lim_{N\to\infty}f_N(x)=f(x)\,\}}\]
+However it follows from continuity of~\(P\) (see exercise below) and convergence almost everywhere that
+\[0\le\liminf_{N\to\infty}P(D_N)\le\limsup_{N\to\infty}P(D_N)\le P(\limsup_{N\to\infty}D_N)=0\]
+so \(P(D_N)\to 0\) and \(f_N\to f\) in probability.
+\end{proof}
+
+\begin{exer}\
+\begin{enumerate}[label=(\alph{*})]
+\item If \(A_N\in\A\) and \(A_N\supseteq A_{N+1}\) for all~\(N\), then \(P(A_N)\to P(\bigsect_{N=1}^{\infty}A_N)\).
+\item Verify \(\limsup_{N\to\infty}P(D_N)\le P(\limsup_{N\to\infty}D_N)\) in the proof above.
+\end{enumerate}
+\end{exer}
+
+\begin{exer}
+Show that convergence in probability does not imply convergence almost everywhere.
+\end{exer}
+
+\noindent We can now state our first convergence theorem. In general a convergence theorem states that for \(f_N,f:E\to\R\) measurable
+\[f_N\to f\text{ in some sense}\quad\implies\quad\int_E f_N\,\d P\to\int_E f\,\d P\text{ in some sense}\]
+Ideally we want the weakest hypotheses and strongest conclusion.
+
+\begin{thm:bct}
+Let \(f_N,f:(E,\A,P)\to(\R,\BR)\) be measurable and suppose the \(f_N\)~are uniformly bounded (there exists~\(M\) with \(\abs{f_N}\le M\) for all~\(N\)) and \(f\)~is bounded. If \(f_N\to f\) in probability, then \(\int_E f_N\,\d P\to\int_E f\,\d P\).
+\end{thm:bct}
+\begin{proof}
+First suppose \(f=0\). If \(\epsilon>0\), then by truncating we have
+\begin{align*}
+\bigabs{\int_E f_N\,\d P}\le\int_E\abs{f_N}\,d P&=\int_E\abs{f_N}\mult 1_{\abs{f_N}\le\epsilon}\,\d P+\int_E\abs{f_N}\mult 1_{\abs{f_N}>\epsilon}\,\d P\\
+	&\le\epsilon+M\,P(\{\abs{f_N}>\epsilon\})
+\end{align*}
+Since \(P(\{\abs{f_N}>\epsilon\})\to 0\) by assumption, it follows that \(\int_E f_N\,\d P\to 0=\int_E f\,\d P\).
+
+If \(f\ne 0\), define \(g_N=f_N-f\). Then \(g_N\to 0\) in probability and the \(g_N\)~are uniformly bounded, so by the previous case
+\[\int_E f_N\,\d P-\int_E f\,\d P=\int_E g_N\,\d P\to 0\]
+so \(\int_E f_N\,\d P\to\int_E f\,\d P\).
+\end{proof}
+
+\begin{examp}
+If \(E=[0,1]\) and \(f_N(x)=x^N\), then \(f_N\to 0\) almost everywhere and
+\[\int_0^1 f_N(x)\,\d x=1/(N+1)\to 0=\int_0^1 0\,\d x\]
+\end{examp}
+
+\begin{examp}
+If \(E=[0,1]\) and \(f_N(x)=Nx^N\), then \(f_N\to 0\) almost everywhere but
+\[\int_0^1 f_N(x)\,\d x=N/(N+1)\to 1\ne 0=\int_0^1 0\,\d x\]
+Note the \(f_N\)~are not uniformly bounded!
+\end{examp}
+\end{lecture}
+
+\begin{lecture}{September~18, 2024}
+We now define the integral of nonnegative measurable functions which may not be bounded.
+\begin{defn}
+Let \(f:(E,\A,P)\to(\R,\BR)\) be measurable and \(f\ge 0\). We set
+\[\int_E f\,\d P=\sup\left\{\,\int_E g\,\d P\mid 0\le g\le f\text{ bounded measurable}\,\right\}\]
+Here it is possible that \(\int_E f\,\d P=\infty\).
+\end{defn}
+
+\begin{exer}
+Verify that if \(f\)~is bounded, this agrees with the prior definition.
+\end{exer}
+
+\begin{exer}
+Verify that the integral is positive. Is it linear?
+\end{exer}
+
+\begin{thm:fatou}
+Let \(f_N,f:(E,\A,P)\to(\R,\BR)\) be measurable with \(f_N,f\ge 0\). If \(f_N\to f\) in probability, then
+\[\int_E f\,\d P\le\liminf_{N\to\infty}\int_E f_N\,\d P\]
+\end{thm:fatou}
+\begin{proof}
+By studying convergence of bounded parts of the~\(f_N\).
+
+Let \(g\)~be bounded and measurable with \(0\le g\le f\) and \(h_N=f_N\meet g=\inf(f_N,g)\). The~\(h_N\) are measurable and uniformly bounded, and \(h_N\to f\meet g=g\) in probability. By the~BCT then, \(\int_E h_N\,\d P\to\int_E g\,\d P\). But \(h_N\le f_N\), so \(\int_E h_N\,\d P\le\int_E f_N\,\d P\) and
+\[\int_E g\,\d P=\liminf_{N\to\infty}\int_E h_N\,\d P\le\liminf_{N\to\infty}\int_E f_N\,\d P\]
+The result now follows from the definition of~\(\int_E f\,\d P\).
+\end{proof}
+
+\begin{exer}
+Show that equality need not hold in Fatou. (Hint: consider \(f=0\) and \(f_N=N\mult 1_{[0,1/N]}\).)
+\end{exer}
+
+\noindent We now easily obtain another convergence theorem.
+\begin{thm:mct}
+Let \(f_N,f:(E,\A,P)\to(\R,\BR)\) be measurable with \(0\le f_N\le f_{N+1}\le f\). If \(f_N\to f\) in probability, then \(\int_E f_N\,\d P\to\int_E f\,\d P\).
+\end{thm:mct}
+\begin{proof}
+Since \(f_N\le f\), \(\int_E f_N\,\d P\le\int_E f\,\d P\) and hence by Fatou
+\[\int_E f\,\d P\le\liminf_{N\to\infty}\int_E f_N\,\d P\le\limsup_{N\to\infty}\int_E f_N\,\d P\le\int_E f\,\d P\qedhere\]
+\end{proof}
+
+\noindent Finally, we define the integral of a more general measurable function.
+
+\begin{defn}
+A measurable function \(f:(E,\A,P)\to(\R,\BR)\) is called \emph{integrable} if \(\int_E\abs{f}\,\d P<\infty\).
+\end{defn}
+\begin{warn}
+More confusing terminology! If \(f\)~is nonnegative in this definition, then \(f\)~always has an integral even though \(f\)~may not be ``integrable''!
+\end{warn}
+
+\noindent If \(f\)~is integrable, we write
+\[f^+=f\join 0=\sup(f,0)\qquad f^-=(-f)\join 0=\sup(-f,0)\]
+for the \emph{positive} and \emph{negative} parts of~\(f\), respectively. Then \(f^+,f^-\ge 0\) are measurable and \(f=f^+-f^-\) while \(\abs{f}=f^++f^-\). Since \(f^+\le\abs{f}\) and \(f^-\le\abs{f}\), it follows that \(\int_E f^+\,\d P<\infty\) and \(\int_E f^-\,\d P<\infty\).
+
+\begin{warn}
+Remember, the ``negative part'' of~\(f\) is nonnegative!
+\end{warn}
+
+\begin{defn}
+If \(f:(E,\A,P)\to(\R,\BR)\) is integrable, we define
+\[\int_E f\,\d P=\int_E f^+\,\d P-\int_E f^-\,\d P\]
+\end{defn}
+
+\begin{exer}
+Verify that if \(f\ge 0\) also, this agrees with the prior definition.
+\end{exer}
+
+\begin{exer}
+Verify that the integral is linear and positive.
+\end{exer}
+
+\noindent Note that in our development of the integral we proceeded from simple functions to bounded functions to nonnegative functions to integrable functions. Now that we have integrals of integrable functions, we can state a final convergence theorem.
+
+\begin{thm:dct}
+Let \(f_N,f:(E,\A,P)\to(\R,\BR)\) be measurable and suppose there is \(g:(E,\A,P)\to(\R,\BR)\) integrable with \(\abs{f_N},\abs{f}\le g\). If \(f_N\to f\) in probability, then \(\int_E f_N\,\d P\to\int_E f\,\d P\).
+\end{thm:dct}
+\begin{proof}
+Let \(h_N=f_N+g\ge 0\). Then \(h_N\to f+g\ge 0\) in probability, so by Fatou
+\[\int_E f\,\d P+\int_E g\,\d P=\int_E(f+g)\,\d P\le\liminf_{N\to\infty}\int_E h_N\,\d P=\liminf_{N\to\infty}\int_E f_N\,\d P+\int_E g\,\d P\]
+Since \(\int_E g\,\d P<\infty\), this implies
+\[\int_E f\,\d P\le\liminf_{N\to\infty}\int_E f_N\,\d P\]
+Similarly letting \(k_N=g-f_N\ge 0\), it follows from Fatou that
+\[\limsup_{N\to\infty}\int_E f_N\,\d P\le\int_E f\,\d P\]
+The conclusion follows from these two inequalities.
+\end{proof}
+
+\noindent Note the DCT subsumes the BCT (why?).
+
+\begin{exer}
+Verify that
+\[\int_E\sum_{N=1}^{\infty}f_N\,\d P=\sum_{N=1}^{\infty}\int_E f_N\,\d P\]
+if \(f_N\ge 0\) (by the~MCT), or else if \(\int_E\sum_N\abs{f_N}\,\d P<\infty\) (by the~DCT).\footnote{Since we have only defined the integral and proved the MCT and~DCT for real-valued functions, we must also assume \(\sum_Nf_N<\infty\) in the first case and \(\sum_N\abs{f_N}<\infty\) in the second case. However the result is true within a slightly more general theory for extended real-valued functions.}
+\end{exer}
+
+\end{lecture}
+
+\begin{lecture}{September~23, 2024}
+Earlier we defined the probability distribution of a real-valued random variable. We now generalize this:
+\begin{defn}
+Let \(F:(E_1,\A_1,P)\to(E_2,\A_2)\) be a measurable function on a probability space. The probability distribution of~\(F\) is \(P_F:\A_2\to[0,1]\) defined by
+\[P_F(B)=P(F^{-1}(B))\qquad(B\in\A_2)\]
+\end{defn}
+\noindent As before, \(P_F\)~is a probability distribution and makes \((E_2,\A_2,P_F)\) a probability space.
+
+\begin{thm:cov}
+If \(f:(E_2,\A_2)\to(\R,\BR)\) is measurable, then
+\[\int_{E_2}f\,\d P_F=\int_{E_1}(f\after F)\,\d P\]
+provided that \(f\ge 0\) or \(f\)~is integrable with respect to~\(P_F\).
+\end{thm:cov}
+\begin{proof}
+If \(f=1_B\) for \(B\in\A_2\), then \(f\after F=1_{F^{-1}(B)}\), so
+\[\int_{E_2}f\,\d P_F=P_F(B)=P(F^{-1}(B))=\int_{E_1}1_{F^{-1}(B)}\,\d P=\int_{E_1}(f\after F)\,\d P\]
+as desired. If \(f\)~is simple, then the result follows by linearity.
+
+If \(f\)~is bounded, the result follows by the~BCT.
+
+If \(f\ge 0\), the result follows by definition of the integral of~\(f\).
+
+If \(f\)~is integrable with respect to~\(P_F\), the result follows by considering positive and negative parts since \((f\after F)^{\pm}=f^{\pm}\after F\).
+\end{proof}
+\noindent This theorem is fundamental, and its proof follows a standard pattern for integrals---starting with simple functions, then proceeding to bounded functions, nonnegative functions, and finally integrable functions. Informally, we can just remember that ``\(\d P_F=F\d P\)''.
+
+In what follows, we will use the language of probability theory, which has a long history and has also been influenced by statistics and physics. It is important to be able to translate between the languages of measure theory and probability theory. Specifically:
+\begin{itemize}
+\item A probability space is often written \((\Omega,\A,P)\), and is called a \emph{sample space} (``sample'' from statistics). The elements of~\(\Omega\) are called \emph{outcomes} while the elements of~\(\A\) are called \emph{events}.
+\item A measurable function \(X:(\Omega,\A,P)\to(\R,\BR)\) is called a \emph{random variable} (``variable'' from statistics).
+\item The measure \(P_X\) for~\(X\) on~\(\R\) given by
+\[P_X(A)=P(X^{-1}(A))=P(\{X\in A\})=P(X\in A)\qquad(A\in\BR)\]
+is called the \emph{distribution} (from statistics) or \emph{law} (from physics) of~\(X\). If \(F_X\)~is the distribution function for~\(P_X\), then \(F_X(t)=P(X\le t)\).
+\item For a measurable function \(f:\R\to\R\), the integral
+\[\int_{\R} f\,\d P_X=\int_{\Omega}(f\after X)\, dP=\E(f(X))\]
+(when it exists) is called the \emph{expectation} or the \emph{mean} (from statistics) or the \emph{first moment} (from physics) of~\(f(X)\), where \(f(X)\)~is thought of intuitively as a function of the variable~\(X\). In particular
+\[\boxed{\E(X)=\int_{\Omega}X\,\d P=\int_{\R}x\,\d P_X(x)}\]
+is the first moment of~\(X\). Since the expectation is just an integral, it satisfies all the properties of an integral (linearity, positivity, convergence, etc.). It is clear that \(\E(X)\)~only depends on the distribution of~\(X\), not on the values of~\(X\).
+\item More generally the \emph{\(k\)-th moment} of~\(X\) is
+\[m_k=\E(X^k)=\int_{\R}x^k\,\d P_X(x)\]
+For \(k=2\), this leads to the \emph{variance} of~\(X\)
+\[\var(X)=m_2-m_1^2=\E(X^2)-\E(X)^2=\E\bigl((X-\E(X))^2\bigr)\]
+which measures the dispersion of~\(X\) from its mean. Since \(\var(X)\ge 0\), we can take a square root to obtain the \emph{standard deviation}
+\[\sigma(X)=\sqrt{\var(X)}\]
+which is in the original units of~\(X\). As with expectation, these quantities only depend on the distribution of~\(X\). It is possible to show that if \(X\)~has a finite \(k\)-th moment, then it has finite moments of all lower orders (although it may not have a finite \((k+1)\)-th moment).
+\end{itemize}
+
+\begin{thm:density}
+For a real-valued random variable~\(X\), if \(f_X\)~is a density function for~\(P_X\) and \(g:\R\to\R\) is measurable, then
+\[\int_{\R}g\,\d P_X=\int_{\R}gf_X\,\d x\]
+provided that the integral exists.
+\end{thm:density}
+\noindent For example if \(g=1_{(-\infty,t]}\), then
+\[\int_{\R}g\,\d P_X=P_X((-\infty,t])=F_X(t)=\int_{-\infty}^t f_X\,\d x=\int_{\R}gf_X\,\d x\]
+We omit the details of the proof for the general case. Informally, we can remember that ``\(\d P_X=f_X\d x\)''.
+
+\begin{examp}
+\[\E(g(X))=\int_{\R}g\,\d P_X=\int_{\R}gf_X\,\d x\]
+Taking \(g(x)=x^k\), the \(k\)-th moment of~\(X\) is given by
+\[\E(X^k)=\int_{\R}x^kf_X\,\d x\]
+If \(g(x)=e^{\lambda x}\), then
+\[\E(e^{\lambda X})=\int_{\R}e^{\lambda x}f_X\,\d x\]
+This is the Laplace transform of~\(f_X\). The function \(m(\lambda)=\E(e^{\lambda X})\) is called a \emph{moment generating function} for~\(X\) because it generates the moments for~\(X\): if \(m(\lambda)\)~is defined for~\(\lambda\) near zero, then \(m_k=m^{(k)}(0)\).
+
+If \(g(x)=e^{itx}\), then
+\[\E(e^{itX})=\int_{\R}e^{itx}f_X\,\d x\]
+This is the Fourier transform of~\(f_X\). The function \(\varphi_X(t)=\E(e^{itX})\) is the \emph{characteristic function} of~\(X\) and completely determines~\(X\).
+\end{examp}
+\end{lecture}
+
+\begin{lecture}{September~25, 2024}
+Before going deeper into probability theory, we need a little more measure theory to work with multiple random variables simultaneously.
+
+Let \((E_1,\A_1,P_1)\) and \((E_2,\A_2,P_2)\) be probability spaces. We want to construct a ``product'' probability measure \(P_1\ptimes P_2\) on \(E_1\times E_2\).
+
+\begin{examp}
+Suppose \(E_1,E_2\) are the unit interval~\([0,1]\), so \(E_1\times E_2\) is the unit square. Areas in the unit square can be approximated by areas of rectangles, which are just products of lengths. This motivates the following definition.
+\end{examp}
+
+\begin{defn}
+We define \(\A_1\ptimes\A_2\) to be the \(\sigma\)-algebra generated by the (measurable) rectangles \(A_1\times A_2\) with \(A_1\in\A_1\) and \(A_2\in\A_2\).
+\end{defn}
+
+\begin{exer}
+Verify that \(\BR\ptimes\BR=\B(\R^2)\).
+\end{exer}
+
+\begin{thm:caratheodory}[for products]
+There exists a unique probability measure \(P_1\ptimes P_2\) on \(\A_1\ptimes\A_2\) satisfying
+\[(P_1\ptimes P_2)(A_1\times A_2)=P_1(A_1)P_2(A_2)\qquad(A_1\in\A_1,A_2\in\A_2)\]
+\end{thm:caratheodory}
+\noindent We omit the proof of this theorem.
+
+The following theorem shows that ``double integration'' with respect to a product measure is just ``iterated integration'' with respect to the two measures.
+\begin{thm:fubini}
+If \(f:(E_1\times E_2,\A_1\ptimes\A_2,P_1\ptimes P_2)\to(\R,\BR)\) is measurable, then so are the functions \(f(x_1,-)\) and \(f(-,x_2)\), and the functions \(x_1\mapsto\int_{E_2}f(x_1,x_2)\,\d P_2(x_2)\) and \(x_2\mapsto\int_{E_1}f(x_1,x_2)\,\d P_1(x_1)\), and
+\begin{align*}
+\int_{E_1\times E_2}f\,\d(P_1\ptimes P_2)&=\int_{E_1}\Bigl(\,\int_{E_2}f(x_1,x_2)\,\d P_2(x_2)\,\Bigr)\,\d P_1(x_1)\\
+	&=\int_{E_2}\Bigl(\,\int_{E_1}f(x_1,x_2)\,\d P_1(x_1)\,\Bigr)\,\d P_2(x_2)
+\end{align*}
+provided that \(f\ge 0\),\footnote{Since we have only defined the integral for real-valued functions, we must also assume that the inner integrals are real-valued in this case. However the result is true within a slightly more general theory for extended real-valued functions.} or \(f\)~is integrable with respect to \(P_1\ptimes P_2\).
+\end{thm:fubini}
+\begin{proof}
+By the usual routine for proofs about integrals (see the proof of the change of variables theorem above).
+\end{proof}
+\noindent To apply Fubini to a signed measurable function~\(f\), it is necessary to show that \(\int\abs{f}\,\d P_1\ptimes P_2<\infty\), which is often done by applying Fubini in the nonnegative case!
+
+\begin{examp}
+Recall we saw earlier for \(f_N:(E,\A,P)\to(\R,\BR)\) measurable that
+\[\int_E\sum_{N=1}^{\infty}f_N\,\d P=\sum_{N=1}^{\infty}\int_E f_N\,\d P\]
+under appropriate conditions, by the MCT and~DCT. This also follows from a slightly more general version of the Fubini theorem.
+\end{examp}
+
+We now return to probability theory. Let \((\Omega,\A,P)\) be a probability space.
+
+\begin{defn}
+Two events \(A,B\in\A\) are \emph{independent} if
+\[P(A\sect B)=P(A)P(B)\]
+\end{defn}
+\noindent Intuitively, this means knowing that one event occurs does not provide information about the other event occurring.
+
+\begin{defn}
+If \(P(B)>0\), the \emph{conditional probability of~\(A\) given~\(B\)} is
+\[P(A\given B)=\frac{P(A\sect B)}{P(B)}\]
+\end{defn}
+\noindent Intuitively, this is the probability that~\(A\) occurs given the knowledge that \(B\)~occurs. It is immediate that \(A,B\) are independent if and only if \(P(A\given B)=P(A)\), provided that \(P(B)>0\).
+
+\begin{defn}
+Two real-valued random variables \(X,Y\) are \emph{independent} if for all events \(A,B\in\BR\), the events \(\{X\in A\}\) and \(\{Y\in B\}\) are independent:
+\[P((X,Y)\in A\times B)=P(X\in A)P(Y\in B)\]
+\end{defn}
+\noindent Here the event in the probability on the left is
+\[\{\,\omega\in\Omega\mid(X(\omega),Y(\omega))\in A\times B\,\}\]
+The ``random vector'' \((X,Y)\) is a measurable function \(\Omega\to\R^2\), and this event is just \((X,Y)^{-1}(A\times B)\). By the uniqueness theorem from earlier, the definition says that \(P_{(X,Y)}=P_X\ptimes P_Y\)---that is, the joint distribution for \(X,Y\) on~\(\R^2\) is just the product of the distributions for \(X\) and~\(Y\) on~\(\R\).
+
+\begin{warn}
+We are not here considering the product space \((\Omega^2, \A\ptimes\A)\), only the space \((\R^2,\B(\R^2))\). That is, we are not considering pairs of outcomes, only pairs of values of random variables on the same outcomes.
+\end{warn}
+
+\begin{thm}
+The variables \(X,Y\) are independent if and only if
+\[\E(f(X)g(Y))=\E(f(X))\E(g(Y))\]
+for all measurable functions \(f,g:\R\to\R\) where the expectation is defined.
+\end{thm}
+\begin{proof}
+For the forward direction, apply the Fubini theorem to \(\int_{\R^2}f(x)g(y)\,\d P_{(X,Y)}\). For the reverse direction, take \(f=1_A\) and \(g=1_B\) for \(A,B\in\BR\).
+\end{proof}
+
+\begin{cor}
+If \(X,Y\) are independent, then \(\E(XY)=\E(X)\E(Y)\).
+\end{cor}
+
+\begin{defn}
+The quantity
+\begin{align*}
+\cov(X,Y)&=\E(XY)-\E(X)\E(Y)\\
+	&=\E\bigl((X-\E(X))(Y-\E(Y))\bigr)
+\end{align*}
+is called the \emph{covariance} of \(X\) and~\(Y\). If \(\cov(X,Y)=0\), then \(X\) and~\(Y\) are \emph{uncorrelated}.
+\end{defn}
+\noindent It follows from the corollary that independent random variables are uncorrelated.
+
+\begin{exer}
+Find a counterexample to the converse. (Hint: let \(U\)~be uniform on~\((0,2\pi)\) and consider \(X=\cos U\) and \(Y=\sin U\).)
+\end{exer}
+
+\begin{exer}
+Verify that \(\cov(-,-)\) is a positive semidefinite symmetric bilinear form with \(\cov(X,X)=\var(X)\).
+\end{exer}
+
+\begin{cor}
+If \(X,Y\) are independent (or uncorrelated), then
+\[\var(X+Y)=\var(X)+\var(Y)\]
+\end{cor}
+\begin{proof}
+By bilinearity of covariance,
+\[\cov(X+Y,X+Y)=\cov(X,X)+2\cov(X,Y)+\cov(Y,Y)\]
+from which the result follows.
+\end{proof}
+
+In the above definitions we worked with two random variables, but we can also work with an arbitrary finite or even countably infinite number of random variables.
+\begin{defn}
+Let \((X_n)_{n\ge 1}\) be a sequence of real-valued random variables. The random variables are \emph{(mutually) independent} if for any finite subset \(X_{n_1},\ldots,X_{n_k}\),
+\[P_{(X_{n_1},\ldots,X_{n_k})}=P_{X_{n_1}}\ptimes\cdots\ptimes P_{X_{n_k}}\]
+The random variables are \emph{identically distributed} if \(P_{X_i}=P_{X_j}\) for all \(i,j\ge 1\). If both of these conditions hold, we also say that the random variables are \emph{independent and identically distributed (i.i.d.)}.
+\end{defn}
+
+\noindent One of the central problems of probability theory is: given a sequence \((X_n)_{n\ge 1}\) of independent and identically distributed random variables, what happens as \(n\to\infty\)?
+
+\begin{examp}
+Take the distribution \(\Bernoulli(p)\). If we do not know~\(p\), can we estimate it from a large number of experiments?
+
+More formally, for independent \((X_n)_{n\ge 1}\subseteq\Bernoulli(p)\) let
+\[S_N=X_1+\cdots+X_N\in\Binomial(N,p)\]
+and compute the \emph{empirical mean}
+\[\frac{S_N}{N}=\frac{X_1+\cdots+X_N}{N}\]
+which represents the average success in \(N\)~independent trials. Intuitively we expect that \(S_N/N\approx p\) when \(N\)~is sufficiently large. In fact this is true.
+\end{examp}
+
+\begin{thm:lln}[preview]
+In the above scenario,
+\[\frac{S_N}{N}\to p\text{ in probability}\qquad\text{(weak law)}\]
+and
+\[\frac{S_N}{N}\to p\text{ almost everywhere}\qquad\text{(strong law)}\]
+\end{thm:lln}
+
+\noindent We will make this more precise later. How fast does convergence happen?
+
+\begin{thm:clt}[preview]
+In the above scenario, informally
+\[\frac{S_N}{N}-p=O\left(\frac{1}{\sqrt{N}}\right)\]
+More formally, \((S_N/N-p)\sqrt{N}\) converges in distribution to~\(\Normal(0,p(1-p))\).
+\end{thm:clt}
+
+\begin{warn}
+In the above scenario, we are thinking of an infinite sequence
+\[(X_1(\omega),X_2(\omega),\ldots)\]
+for \(\omega\in\Omega\) as modeling an infinite sequence of outcomes of experiments, although it corresponds to the single ``outcome''~\(\omega\) in the sample space~\(\Omega\).
+\end{warn}
+\end{lecture}
+
+\begin{lecture}{October~7, 2024}
+We present some useful inequalities that we will need.
+
+\begin{thm:markov}
+If \(Z\ge 0\) is a random variable, then for all \(\delta>0\)
+\[P(Z\ge\delta)\le\frac{\E(Z)}{\delta}\]
+\end{thm:markov}
+\begin{proof}
+We have
+\[\E(Z)\ge\E(Z\mult 1_{Z\ge\delta})\ge\E(\delta\mult 1_{Z\ge\delta})=\delta\,P(Z\ge\delta)\qedhere\]
+\end{proof}
+
+\begin{thm:chebyshev}
+If \(X\)~is a random variable with \(\E(X^2)<\infty\), then for all \(\delta>0\)
+\[P(\abs{X-\E(X)}\ge\delta)\le\frac{\var(X)}{\delta^2}\]
+\end{thm:chebyshev}
+\begin{proof}
+By the Markov inequality,
+\[P(\abs{X-\E(X)}\ge\delta)=P((X-\E(X))^2\ge\delta^2)\le\frac{\E((X-\E(X))^2)}{\delta^2}=\frac{\var(X)}{\delta^2}\qedhere\]
+\end{proof}
+\noindent These inequalities allow us to bound the tails of a random variable.
+
+We now prove the weak form of the law of large numbers. Importantly, the law is \emph{universal} in the sense that it does not depend on the particular distribution of the random variables involved.
+
+\begin{thm:lln}[weak form]
+Let \((X_i)_{i\ge1}\)~be real-valued random variables which are independent and identically distributed with \(\E(\abs{X})<\infty\).\footnote{Here \(X\)~is an arbitrary variable~\(X_i\), since the expectation only depends on the distribution.} Let
+\[S_N=X_1+\cdots+X_N\]
+Then \(S_N/N\to m=\E(X)\) in probability.
+\end{thm:lln}
+\begin{proof}
+First assume that \(\E(X^2)<\infty\). Note \(\E(S_N/N)=m\). Since variance is additive for independent variables, \(\var(S_N)=N\var(X)\) and
+\[\var\left(\frac{S_N}{N}\right)=\frac{\var(S_N)}{N^2}=\frac{N\var(X)}{N^2}=\frac{\var{X}}{N}\]
+Letting \(D_N=\abs{S_N/N-m}\), by Chebyshev we have for any \(\delta>0\)
+\[P(D_N\ge\delta)\le\frac{\var(X)}{N\delta^2}\to 0\quad\text{as}\quad N\to\infty\]
+which establishes the law when \(\E(X^2)<\infty\).
+
+In the general case, we use truncation. For \(c>0\) arbitrary, let \(X_i^c=X_i\mult 1_{\abs{X_i}\le c}\) and \(Y_i^c=X_i-X_i^c=X_i\mult 1_{\abs{X_i}>c}\), so \(X_i=X_i^c+Y_i^c\). Note the~\(X_i^c\) are independent and identically distributed, \(\E(\abs{X_i^c})\le c<\infty\), and \(\E((X_i^c)^2)\le c^2<\infty\), so the law holds for the~\(X_i^c\). Let \(u_c=\E(X^c)\) and \(v_c=\E(Y^c)\), so \(m=u_c+v_c\). Also let
+\[U_N^c=X_1^c+\cdots+X_N^c\qquad V_N^c=Y_1^c+\cdots+Y_N^c\]
+so \(S_N=U_N^c+V_N^c\). Finally let \(E_N=\abs{U_N^c/N-u_c}\) and \(F_N=\abs{V_N^c/N-v_c}\). By the triangle inequality, \(D_N\le E_N+F_N\) and hence for any \(\delta>0\)
+\[P(D_N\ge\delta)\le P(E_N\ge\delta/2)+P(F_N\ge\delta/2)\]
+By the above, \(P(E_N\ge\delta/2)\to 0\) as \(N\to\infty\). By Markov,
+\[P(F_N\ge\delta/2)\le\frac{\E(F_N)}{\delta/2}\]
+Now \(F_N=\abs{\sum_{i=1}^N(Y_i^c-v_c)}/N\le\sum_{i=1}^N\abs{Y_i^c-v_c}/N\), so
+\[\E(F_N)\le\E(\abs{Y^c-v_c})\le 2\,\E(\abs{Y^c})\]
+But
+\[\E(\abs{Y^c})=\E(\abs{X}\mult 1_{\abs{X}>c})\to 0\quad\text{as}\quad c\to\infty\]
+by the DCT. It follows that
+\[\limsup_{N\to\infty}P(D_N\ge\delta)=0\]
+and hence \(P(D_N\ge\delta)\to 0\) as \(N\to\infty\), concluding the proof.
+\end{proof}
+
+\begin{exer}
+Consider the Cauchy distribution with density function \(1/(\pi(1+x^2))\). Does the WLLN apply for this distribution?
+\end{exer}
+\end{lecture}
+
+\begin{lecture}{October~9, 2024}
+Before proving the strong form of the law of large numbers, we prove an important lemma.
+
+For this lemma we first note that we can extend the definition of the integral to nonnegative \emph{extended} real-valued measurable functions (which may take the value \(+\infty\)) and prove a version of the~MCT for such functions. We omit the details.
+
+\begin{thm:bc}
+Let \((\Omega,\A,P)\)~be a probability space and \((A_N)_{N\ge 1}\subseteq\A\). If \(\sum_{N=1}^{\infty}P(A_N)<\infty\), then \(\lim_{N\to\infty}1_{A_N}=0\) almost everywhere.
+
+Equivalently if \(\sum_{N=1}^{\infty}P(A_N)<\infty\), then \(P(\limsup_{N\to\infty}A_N)=0\).
+\end{thm:bc}
+\begin{proof}
+By the extended~MCT,
+\[\E\Bigl(\,\sum_{N=1}^{\infty}1_{A_N}\Bigr)=\sum_{N=1}^{\infty}\E(1_{A_N})=\sum_{N=1}^{\infty}P(A_N)<\infty\]
+It follows that \(\sum_{N=1}^{\infty}1_{A_N}<\infty\) almost everywhere, which implies that \(\lim_{N\to\infty}1_{A_N}=0\) almost everywhere. The equivalent form follows since
+\[1_{\limsup_{N\to\infty}A_N}=\limsup_{N\to\infty}1_{A_N}\qedhere\]
+\end{proof}
+\noindent Recall that
+\[\limsup_{N\to\infty}A_N=\bigsect_{N=1}^{\infty}\bigunion_{M=N}^{\infty}A_M=\{\,\omega\in\Omega\mid\omega\in A_N\text{ for infinitely many }N\,\}\]
+Therefore this is the event that the \(A_N\)~occur \emph{infinitely often (i.o.)}. The lemma says that if the sum of the probabilities of events is finite, then the events almost never occur infinitely often. The lemma is useful because from a quantitative estimate on the probabilities of the events (they go to zero fast), it tells us about almost never occurrence of the events.
+
+We now prove the strong law of large numbers.
+\begin{thm:lln}[strong form]
+Let \((X_i)_{i\ge1}\)~be real-valued random variables which are independent and identically distributed with \(\E(\abs{X})<\infty\). Let
+\[S_N=X_1+\cdots+X_N\]
+Then \(S_N/N\to m=\E(X)\) almost everywhere, that is
+\[P\left(\,\Bigl\{\,\omega\in\Omega\mid\frac{S_N(\omega)}{N}\to m\,\Bigr\}\,\right)=1\]
+\end{thm:lln}
+\begin{proof}
+We only prove the law in the case that \(\E(X^4)<\infty\), to illustrate the idea. The general case can be reduced to this case, but it is tedious.
+
+We may assume without loss of generality that \(m=0\), because we can always center the data by considering the variables \(X_i-m\). Let \(D_N=\abs{S_N/N}\). By Markov, for any \(\delta>0\)
+\[P(D_N\ge\delta)=P(S_N^4\ge N^4\delta^4)\le\frac{\E(S_N^4)}{N^4\delta^4}\]
+Now
+\[\E(S_N^4)=\E\bigl(\sum_{i,j,k,l}X_iX_jX_kX_l\,\bigr)=\sum_{i,j,k,l}\E(X_iX_jX_kX_l)\]
+However since the~\(X_i\) are independent and \(m=0\), the terms on the right are zero whenever there are at least three distinct values among \(i,j,k,l\). So
+\[\E(S_N^4)=N\,\E(X^4)+3N(N-1)\E(X^2)^2\le KN^2\]
+It follows that
+\[\sum_{N=1}^{\infty}P(D_N\ge\delta)\le\frac{K}{\delta^4}\sum_{N=1}^{\infty}\frac{1}{N^2}<\infty\]
+By Borel-Cantelli, \(1_{D_N\ge\delta}\to 0\) as \(N\to\infty\) almost everywhere. Since this holds for all \(\delta>0\) (in particular for all \(\delta=1/k\) with \(k\ge 1\)), it follows that \(D_N\to 0\) as \(N\to\infty\) almost everywhere.
+\end{proof}
+\noindent It is important to understand the basic structure of this proof:
+\begin{itemize}
+\item It makes an assumption about the moments of the random variables.
+\item It then uses Markov to bound the tails of the empirical means and show that they go to zero fast.
+\item It then uses Borel-Cantelli to establish almost everywhere convergence.
+\end{itemize}
+It is also instructive to compare this proof to the proof of the weak law, which used weaker assumptions about the moments to establish a weaker bound on the tails and ultimately derive a weaker convergence.
+
+We conclude with a partial converse to Borel-Cantelli, which makes use of the elementary bound \(1+x\le e^x\) from calculus.
+\begin{thm:bc}[converse]
+Let \((\Omega,\A,P)\)~be a probability space and suppose \((A_N)_{N\ge 1}\subseteq\A\) are independent. If \(\sum_{N=1}^{\infty}P(A_N)=\infty\), then \(P(\limsup_{N\to\infty}A_N)=1\).
+\end{thm:bc}
+\begin{proof}
+For any \(N\le L\), we have by independence
+\begin{align*}
+P(\bigunion_{M=N}^L A_M)&=1-P(\bigsect_{M=N}^L\comp{A_M})\\
+	&=1-\prod_{M=N}^L P(\comp{A_M})\\
+	&=1-\prod_{M=N}^L(1-P(A_M))\\
+	&\ge1-\exp(-\!\!\!\sum_{M=N}^L P(A_M))
+\end{align*}
+Since \(\sum_{M=N}^{\infty}P(A_M)=\infty\), it follows that \(P(\bigunion_{M=N}^{\infty}A_M)=1\) and hence
+\[P(\limsup_{N\to\infty}A_N)=P(\bigsect_{N=1}^{\infty}\bigunion_{M=N}^{\infty}A_M)=1\qedhere\]
+\end{proof}
+\noindent This result says that if the sum of the probabilities of \emph{independent} events is infinite, then the events almost surely occur infinitely often.
+
+\begin{exer}
+Verify that the independence hypothesis is required.
+\end{exer}
+\end{lecture}
+
+\begin{lecture}{October~21, 2024}
+We now proceed toward the central limit theorem. For that we need characteristic functions, and the notion of convergence in distribution.
+
+Recall from analysis that for \(f:\R^d\to\R\) integrable, the function
+\[\ft{f}(u)=\int_{\R^d}e^{iu\dprod x}f(x)\,\d x\]
+is the \emph{Fourier transform} of~\(f\). Note the integrand is a complex-valued function. The integral of a complex-valued function is defined in terms of the integrals of its real and imaginary parts, and the theory of integration we developed previously extends to complex-valued functions.
+
+The Fourier transform has the following basic properties:
+\begin{itemize}
+\item It is well-defined for every \(u\in\R^d\) since \(\abs{e^{iu\dprod x}f(x)}=\abs{f(x)}\) for every \(x\in\R^d\).
+\item It is complex-valued.
+\item It is continuous, by the DCT.
+\item It is not always differentiable, but if \(\int_{\R^d}\abs{x_k}\abs{f(x)}\,\d x<\infty\), then by the DCT
+\[\frac{\partial}{\partial u_k}\ft{f}(u)=\int_{\R^d}\frac{\partial}{\partial u_k}e^{iu\dprod x}f(x)\,\d x=\int_{\R^d}ix_k\,e^{iu\dprod x}f(x)\,\d x\]
+\item It is more smooth (regular) if and only if \(f\)~decays more quickly.
+\end{itemize}
+
+\begin{defn}
+If \(P\)~is a probability distribution on~\(\R^d\), then
+\[\varphi_P(u)=\int_{\R^d}e^{iu\dprod x}\,d P(x)\]
+is the \emph{characteristic function} of~\(P\). If \(X\)~is an \(\R^d\)-valued random variable, then the \emph{characteristic function} of~\(X\) is \(\varphi_X=\varphi_{P_X}\), where \(P_X\)~is the probability distribution for~\(X\), given by
+\[\varphi_X(u)=\varphi_{P_X}(u)=\int_{\R^d}e^{iu\dprod x}\,d P_X(x)=\E(e^{iu\dprod X})\]
+\end{defn}
+\noindent Note if \(P\)~has a density function \(f:\R^d\to\R\), then
+\[\varphi_P(u)=\int_{\R^d}e^{iu\dprod x}f(x)\,\d x\]
+is just the Fourier transform of~\(f\), and in the case \(d=1\) this definition aligns with the definition of the characteristic function of a real-valued random variable that we saw earlier. However, the current definition is more general because not every probability distribution has a density function!
+
+Characteristic functions are named for the following:
+\begin{thm:levyinv}
+If \(P,Q\) are probability distributions on~\(\R^d\) and \(\varphi_P=\varphi_Q\), then \(P=Q\). In other words, characteristic functions are characteristic!
+\end{thm:levyinv}
+\noindent We defer the proof of this theorem. In the case \(d=1\), both characteristic functions and distribution functions are characteristic, and we use both.
+
+\begin{prop}
+If \(X,Y\) are independent \(\R^d\)-valued random variables, then
+\[\varphi_{X+Y}=\varphi_X\varphi_Y\]
+\end{prop}
+\begin{proof}
+We have
+\[\varphi_{X+Y}(u)=\E(e^{iu\dprod(X+Y)})=\E(e^{iu\dprod X}e^{iu\dprod Y})=\E(e^{iu\dprod X})\E(e^{iu\dprod Y})=\varphi_X(u)\varphi_Y(u)\qedhere\]
+\end{proof}
+\noindent This proposition is what makes characteristic functions useful for studying sums of independent random variables, as in the central limit theorem. By contrast, in the case \(d=1\), distribution functions are useful for studying extrema (maxima, minima, etc.) of random variables. For example:
+\begin{prop}
+If \(X,Y\) are independent real-valued random variables, then
+\[F_{X\join Y}=F_XF_Y\]
+\end{prop}
+\begin{proof}
+We have
+\[F_{X\join Y}(t)=P(X\join Y\le t)=P(X\le t\sect Y\le t)=P(X\le t)P(Y\le t)=F_X(t)F_Y(t)\qedhere\]
+\end{proof}
+\noindent More generally if \(X_1,\ldots,X_N\) are independent and identically distributed real-valued random variables and \(M_N=X_1\join\cdots\join X_N\), then \(F_{M_N}=F_X^N\). This allows us prove limit theorems as \(N\to\infty\). The study of~\(M_N\) is part of \emph{extreme value theory}.
+\begin{exer}
+Explore the limit of~\(M_N\) in the following cases:
+\begin{enumerate}[label=(\alph{*})]
+\item \(X\in\Uniform([0,1])\)
+\item \(X\in\Exponential(\lambda)\)
+\item \(X\in\Normal(0,1)\)
+\end{enumerate}
+\end{exer}
+
+\noindent We now look at examples of characteristic functions of discrete random variables.
+\begin{exer}
+If \(X\)~is a discrete \(\R^d\)-valued random variable taking the values~\(a_k\) with the probabilities~\(p_k\), and if \(f:\R^d\to\CC\), then\footnote{This is sometimes called the \emph{law of the unconscious statistician}; see~\cite{walsh}.}
+\[\E(f(X))=\sum_{k=1}^{\infty}f(a_k)p_k\]
+\end{exer}
+
+\begin{examp}[Dirac]
+If \(X\)~is as in the exercise, then \(\varphi_X(u)=\sum_{k=1}^{\infty}e^{iu\dprod a_k}p_k\). In particular for \(X=a\), we have \(\varphi_X(u)=e^{iu\dprod a}\).
+\end{examp}
+
+\begin{examp}[Binomial]
+If \(X\in\Binomial(N,p)\), then
+\[\varphi_X(u)=\sum_{k=0}^Ne^{iuk}\binom{N}{k}p^k(1-p)^{N-k}=(1+p(e^{iu}-1))^N\]
+by the binomial theorem.
+\end{examp}
+
+\begin{examp}[Poisson]
+If \(X\in\Poisson(\lambda)\), then
+\[\varphi_X(u)=\sum_{k=0}^{\infty}e^{iuk}e^{-\lambda}\frac{\lambda^k}{k!}=e^{-\lambda}\sum_{k=0}^{\infty}\frac{(\lambda e^{iu})^k}{k!}=e^{-\lambda}e^{\lambda e^{iu}}=e^{\lambda(e^{iu}-1)}\]
+\end{examp}
+
+\begin{exer}
+Verify that the characteristic function for \(\Binomial(N,p)\) converges to that of \(\Poisson(\lambda)\) as \(N\to\infty\) and \(Np\to\lambda\), consistent with our prior observation.
+\end{exer}
+
+\begin{examp}[Geometric]
+If \(X\in\Geometric(p)\), then
+\[\varphi_X(u)=\sum_{k=1}^{\infty}e^{iuk}(1-p)^{k-1}p=e^{iu}p\sum_{k=0}^{\infty}(e^{iu}(1-p))^k=\frac{e^{iu}p}{1-e^{iu}(1-p)}\]
+\end{examp}
+
+\noindent We now look at characteristic functions of continuous random variables.
+
+\begin{examp}[Uniform]
+If \(X\in\Uniform([a,b])\), then \(X\)~has density \(f_X=\frac{1}{b-a}\mult 1_{[a,b]}\) so
+\[\varphi_X(u)=\frac{1}{b-a}\int_a^b e^{iux}\,\d x=\frac{e^{iub}-e^{iua}}{iu(b-a)}\]
+In particular if \(a=-b\), then \(\varphi_X(u)=\frac{\sin(ub)}{ub}\).
+\end{examp}
+
+\begin{examp}[Exponential]
+If \(X\in\Exponential(\lambda)\), then \(X\)~has density \(f_X(x)=\lambda e^{-\lambda x}\mult 1_{x\ge 0}\) so
+\[\varphi_X(u)=\lambda\int_0^{\infty}e^{iux}e^{-\lambda x}\,\d x=\frac{\lambda}{\lambda-iu}\]
+\end{examp}
+
+\begin{examp}[Normal]
+If \(X\in\Normal(0,1)\), then \(X\)~has density \(f_X(x)=\frac{1}{\sqrt{2\pi}}e^{-x^2/2}\), so
+\[\varphi_X(u)=\frac{1}{\sqrt{2\pi}}\int_{-\infty}^{\infty}e^{iux}e^{-x^2/2}\,\d x=e^{-u^2/2}\]
+\begin{exer}
+Verify this using either a complex variable substitution or using a power series expansion.
+\end{exer}
+\noindent More generally if \(X\in\Normal(m,\sigma^2)\), then \(Y=(X-m)/\sigma\in\Normal(0,1)\) and the above yields
+\[\varphi_X(u)=e^{ium}e^{-u^2\sigma^2/2}\]
+\end{examp}
+
+\begin{examp}[Cauchy]
+If \(X\in\Cauchy\), then \(X\)~has density \(f_X(x)=1/(\pi(1+x^2))\) and \(\varphi_X(u)=e^{-\abs{u}}\).
+\end{examp}
+
+\noindent We now focus on properties of characteristic functions on~\(\R\).
+
+\begin{exer}
+If \(\varphi\)~is a characteristic function on~\(\R\), then \(\varphi(0)=1\) and \(\abs{\varphi}\le 1\).
+\end{exer}
+
+\begin{prop}
+If \(\varphi\)~is a characteristic function on~\(\R\), then \(\varphi\)~is uniformly continuous.
+\end{prop}
+\begin{proof}
+Let \(\varphi\)~be the characteristic function of~\(P\). Given \(\epsilon>0\), choose \(M>0\) so that \(P([-M,M])>1-\epsilon/4\) and choose \(\delta>0\) so that \(\abs{e^{it}-1}<\epsilon/2\) when \(\abs{t}<\delta\). Then for \(u,v\) with \(\abs{u-v}<\delta/M\), we have
+\begin{align*}
+\abs{\varphi(u)-\varphi(v)}&\le\int_{\R}\abs{e^{ix(u-v)}-1}\,\d P(x)\\
+	&=\int_{[-M,M]}\abs{e^{ix(u-v)}-1}\,\d P(x)+\int_{\comp{[-M,M]}}\abs{e^{ix(u-v)}-1}\,\d P(x)\\
+	&\le\frac{\epsilon}{2}+\frac{\epsilon}{2}=\epsilon\qedhere
+\end{align*}
+\end{proof}
+\begin{exer}
+If \(\varphi\)~is a characteristic function on~\(\R\), then \(\varphi\)~is positive definite in the sense that for all \(u_1,\ldots,u_n\in\R\), the matrix \((\varphi(u_i-u_j))\in\CC^{n\times n}\) is positive definite.
+\end{exer}
+\noindent In fact these properties characterize characteristic functions:
+\begin{thm:bochner}
+If \(\varphi:\R\to\CC\) is positive definite and continuous at \(u=0\) where \(\varphi(0)=1\), then \(\varphi=\varphi_P\) for some probability distribution~\(P\).
+\end{thm:bochner}
+\noindent We will not prove this.
+\end{lecture}
+
+\begin{lecture}{October~23, 2024}
+We continue with our study of characteristic functions on~\(\R\). There is an important connection between characteristic functions and moments of real-valued random variables.
+\begin{thm}
+Let \(X\)~be a real-valued random variable. If \(\E(\abs{X}^k)<\infty\), then \(\varphi_X\in C^k(\R)\) and
+\[\varphi_X^{(k)}(t)=\E((iX)^ke^{itX})\]
+In particular \(\varphi_X^{(k)}(0)=i^km_k\) where \(m_k=\E(X^k)\) is the \(k\)-th moment of~\(X\).
+\end{thm}
+\begin{proof}
+For \(u\ne v\), we have
+\[\frac{\varphi_X(u)-\varphi_X(v)}{u-v}=\int_{\R}\frac{e^{iux}-e^{ivx}}{u-v}\,\d P_X(x)\]
+So
+\begin{align*}
+\varphi_X'(v)=\lim_{u\to v}\frac{\varphi_X(u)-\varphi_X(v)}{u-v}&=\lim_{u\to v}\int_{\R}\frac{e^{iux}-e^{ivx}}{u-v}\,\d P_X(x)\\
+	&=\int_{\R}\lim_{u\to v}\frac{e^{iux}-e^{ivx}}{u-v}\,\d P_X(x)\\
+	&=\int_{\R}ixe^{ivx}\,\d P_X(x)\\
+	&=\E(iXe^{ivX})
+\end{align*}
+where the second equality follows from the DCT since
+\[\bigabs{\frac{e^{iux}-e^{ivx}}{u-v}}\le\abs{x}\]
+by the mean value theorem, and \(\E(\abs{X})<\infty\). The fact that \(\varphi_X'\)~is continuous, and the general case \(k>1\) are proved similarly.
+\end{proof}
+
+\begin{quest}
+If two real-valued random variables have all of their moments finite and equal, is it necessarily true that they have the same distribution?
+\end{quest}
+\begin{ans}
+No! By the prior theorem, this is true only if their characteristic functions are analytic (converge to their power series about zero), and there are \(C^{\infty}\)~functions which are not analytic like
+\[f(x)=\begin{cases}
+e^{-1/x^2}&\text{if }x>0\\
+0&\text{if }x\le 0
+\end{cases}\]
+which are a source of counterexamples.
+\end{ans}
+\begin{exer}
+Check that the answer is yes if there exists \(\lambda>0\) with \(\int_{\R}e^{\lambda x}\,\d P(x)<\infty\) or \(\sum_{k=0}^{\infty}\frac{\lambda^k}{k!}\int_{\R}\abs{x}^k\,\d P(x)<\infty\), where \(P\)~is the distribution of a random variable.
+\end{exer}
+
+\noindent We now prove the fundamental theorem about characteristic functions on~\(\R\):
+\begin{thm:levyinv}
+If \(P,Q\) are probability distributions on~\(\R\) and \(\varphi_P=\varphi_Q\), then \(P=Q\).
+\end{thm:levyinv}
+\noindent Intuitively, since the characteristic functions are integrals of sines and cosines, and the probability distributions are integrals of indicators, we need to relate sines and cosines to indicators. In this connection, we recall from calculus that
+\[\int_{-\infty}^{\infty}\frac{\sin t}{t}\,\d t=\pi\]
+which will be useful in the proof.
+\begin{proof}
+It follows from the above integral by substitution of \(u=tx\) that
+\[\lim_{T\to\infty}\frac{1}{\pi}\int_{-T}^T\frac{\sin(tx)}{t}\,\d t=\sign(x)=\begin{cases}1&\text{if }x>0\\
+0&\text{if }x=0\\
+-1&\text{if }x<0
+\end{cases}\]
+Therefore for \(a<b\) if we define
+\[f(x,t)=\frac{e^{it(x-a)}-e^{it(x-b)}}{t}\]
+to be continuous when \(t=0\), then
+\begin{align*}
+\lim_{T\to\infty}\frac{1}{2\pi i}\int_{-T}^Tf(x,t)\,\d t&=\lim_{T\to\infty}\frac{1}{2\pi}\int_{-T}^T\frac{\sin(t(x-a))-\sin(t(x-b))}{t}\,\d t\\
+&=\tfrac{1}{2}(\sign(x-a)-\sign(x-b))\\
+&=\tfrac{1}{2}1_a(x)+1_{(a,b)}(x)+\tfrac{1}{2}1_b(x)
+\end{align*}
+Now if \(\varphi\)~is the characteristic function of a probability distribution with distribution function~\(F\), and \(F\)~is continuous at~\(b\), then
+\begin{align*}
+\lim_{T\to\infty}\frac{1}{2\pi i}\int_{-T}^T\varphi(t)\frac{e^{-ita}-e^{-itb}}{t}\,\d t&=\lim_{T\to\infty}\frac{1}{2\pi i}\int_{-T}^T\int_{-\infty}^{\infty}f(x,t)\,\d P(x)\,\d t\\
+	&=\lim_{T\to\infty}\frac{1}{2\pi i}\int_{-\infty}^{\infty}\int_{-T}^Tf(x,t)\,\d t\,\d P(x)\\
+	&=\int_{-\infty}^{\infty}\lim_{T\to\infty}\frac{1}{2\pi i}\int_{-T}^Tf(x,t)\,\d t\,\d P(x)\\
+	&=\int_{-\infty}^{\infty}\tfrac{1}{2}1_a(x)+1_{(a,b)}(x)+\tfrac{1}{2}1_b(x)\,\d P(x)\\
+	&=\int_{-\infty}^{\infty}1_{(a,b)}(x)\,\d P(x)\\
+	&=P((a,b))\\
+	&=F(b)-F(a)
+\end{align*}
+where the second equality follows from Fubini and the third equality follows from the DCT (or even the BCT). In summary:
+\[\boxed{\lim_{T\to\infty}\frac{1}{2\pi i}\int_{-T}^T\varphi(t)\frac{e^{-ita}-e^{-itb}}{t}\,\d t=F(b)-F(a)}\]
+It follows from the boxed equation applied to \(\varphi_P\) and~\(\varphi_Q\) that \(F_P=F_Q\) at all points of continuity. Since the values at the points of discontinuity are determined by the values at the others, this implies that \(F_P=F_Q\) and hence \(P=Q\).
+\end{proof}
+\noindent The boxed equation is called the \emph{L\'evy inversion formula}.
+\end{lecture}
+
+\begin{lecture}{October~28, 2024}
+We now introduce the notion of convergence in distribution.
+\begin{defn}
+Let \(P_N,P\) be probability distributions on~\(\R\). If for all continuous and bounded functions \(f:\R\to\R\),
+\[\lim_{N\to\infty}\int_{\R}f\,\d P_N=\int_{\R}f\,\d P\]
+then the~\(P_N\) are said to \emph{converge in distribution} (or \emph{converge weakly}) to~\(P\), written \(P_N\tod P\) (or \(P_N\tow P\)). If \(X_N,X\) are real-valued random variables and \(P_{X_N}\tod P_X\), then the~\(X_N\) are said to \emph{converge in distribution} to~\(X\), written \(X_N\tod X\).
+\end{defn}
+\noindent Note \(X_N\tod X\) if and only if for all continuous bounded functions \(f:\R\to\R\),
+\[\lim_{N\to\infty}\E(f(X_N))=\E(f(X))\]
+\begin{warn}
+If \(P_N\tod P\), it is not necessarily true that \(P_N(A)\to P(A)\) for all events~\(A\)! If \(X_N\tod X\), the variables need not even be defined on the same probability space!
+\end{warn}
+
+\noindent Convergence in distribution is equivalent to pointwise convergence of characteristic functions.
+
+\begin{thm}
+If \(P_N,P\) are probability distributions on~\(\R\), then \(P_N\tod P\) if and only if \(\varphi_{P_N}\to\varphi_P\) pointwise.
+\end{thm}
+\begin{proof}[Proof of forward direction]
+For each \(u\in\R\), the function \(f_u(x)=e^{iux}\) is continuous and bounded, so
+\[\lim_{N\to\infty}\varphi_{P_N}(u)=\lim_{N\to\infty}\int_{\R}f_u\,\d P_N=\int_{\R}f_u\,\d P=\varphi_P(u)\qedhere\]
+\end{proof}
+\noindent We defer the proof of the reverse direction,\footnote{See the L\'evy continuity theorem on November~4, 2024.} and instead use the theorem to prove the central limit theorem.
+
+\begin{thm:clt}
+Let \((X_i)_{i\ge1}\)~be real-valued random variables, independent and identically distributed with \(\E(X^2)<\infty\). Let \(m=\E(X)\), \(\sigma^2=\var(X)\), and
+\[S_N=X_1+\cdots+X_N\]
+Then
+\[\sqrt{N}\left(\frac{S_N}{N}-m\right)\tod\Normal(0,\sigma^2)\]
+\end{thm:clt}
+\begin{proof}
+We may assume without loss of generality that \(m=0\) and \(\sigma=1\), because we can always center and scale the data by considering the variables \((X_i-m)/\sigma\). We prove that \(S_N/\sqrt{N}\tod\Normal(0,1)\) by proving that \(\varphi_{S_N/\sqrt{N}}(u)\to\varphi_{\Normal(0,1)}(u)=e^{-u^2/2}\).
+
+Since the~\(X_i\) are independent, we have
+\[\varphi_{S_N/\sqrt{N}}(u)=\E(e^{iu\,S_N/\sqrt{N}})=\varphi_{S_N}(u/\sqrt{N})=\varphi_X^N(u/\sqrt{N})\]
+Since \(\E(X^2)<\infty\), \(\varphi_X\)~is \(C^2\) at~\(0\) and we have
+\[\varphi_X(u)=\varphi_X(0)+\varphi_X'(0)u+\frac{\varphi_X''(0)}{2}u^2+o(u^2)=1-\frac{u^2}{2}+o(u^2)\]
+Therefore
+\[\varphi_X^N(u/\sqrt{N})=\left(1-\frac{u^2}{2N}+o\Bigl(\frac{u^2}{N}\Bigr)\right)^N\to e^{-u^2/2}\qedhere\]
+\end{proof}
+\end{lecture}
+
+\begin{lecture}{October~30, 2024}
+We present additional characterizations of convergence in distribution on~\(\R\).
+
+\begin{thm}
+Let \(P_N,P\) be probability distributions on~\(\R\). The following are equivalent:
+\begin{enumerate}[label=(\arabic{*})]
+\item \(P_N\tod P\)
+\item For every closed \(F\subseteq\R\), \(P(F)\ge\limsup_{N\to\infty}P_N(F)\)
+\item For every open \(G\subseteq\R\), \(P(G)\le\liminf_{N\to\infty}P_N(G)\)
+\item \(F_{P_N}(t)\to F_P(t)\) at all points of continuity of~\(F_P\)
+\end{enumerate}
+\end{thm}
+\begin{proof}
+For (1)\(\implies\)(2), observe that (1)~tells us about the convergence of integrals of arbitrary continuous bounded functions, while (2)~tells us about integrals of certain indicator functions, so we must approximate indicator functions with continuous bounded functions. Let
+\[f(x)=\frac{1}{1+d(x,F)}\]
+where \(d(x,F)=\inf\{\,d(x,y)\mid y\in F\,\}\) is the distance from~\(x\) to~\(F\). We know that \(d(x,F)\)~is continuous, and \(d(x,F)=0\) if and only if \(x\in F\) since \(F\)~is closed. Therefore \(f\)~is well-defined, continuous, bounded with \(0\le f\le 1\), and \(f(x)=1\) if and only if \(x\in F\). It follows that
+\[1_F=\lim_{k\to\infty}f^k\]
+Now
+\begin{align*}
+P(F)=\int_{\R}1_F\,\d P&=\int_{\R}\lim_{k\to\infty} f^k\,\d P\\
+	&=\lim_{k\to\infty}\int_{\R}f^k\,\d P\\
+	&=\lim_{k\to\infty}\lim_{N\to\infty}\int_{\R}f^k\,\d P_N\\
+	&\ge\lim_{k\to\infty}\limsup_{N\to\infty}P_N(F)\\
+	&=\limsup_{N\to\infty}P_N(F)
+\end{align*}
+where the third equality follows from the MCT or DCT, the fourth equality follows since \(P_N\tod P\), and the inequality follows from
+\[\int_{\R}f^k\,\d P_N\ge\int_F f^k\,\d P_N=\int_F 1\,\d P_N=P_N(F)\]
+
+For (2)\(\iff\)(3), we take complements.
+
+For (2),(3)\(\implies\)(4), we have
+\[\limsup_{N\to\infty}F_{P_N}(t)=\limsup_{N\to\infty}P_N((-\infty,t])\le P((-\infty,t])=F_P(t)\]
+since \((-\infty,t]\) is closed, and
+\[F_P(t)=F_P(t-)=P((-\infty,t))\le\liminf_{N\to\infty}P_N((-\infty,t))\le\liminf_{N\to\infty}F_{P_N}(t)\]
+since \((-\infty,t)\) is open, if \(t\)~is a continuity point of~\(F_P\). It follows that \(F_{P_N}(t)\to F_P(t)\).
+
+For (4)\(\implies\)(1), observe that (4)~tells us about the convergence of integrals of step functions, so we must approximate arbitrary continuous bounded functions by step functions. In order to do that, we reduce to a compact set.
+
+Let \(f:\R\to\R\) be a continuous bounded function with \(\abs{f}\le M\). We find a constant \(K>0\) such that for all \(\epsilon>0\) there is \(N>0\) such that for all \(n\ge N\),
+\[\bigabs{\int_{\R}f\,\d P-\int_{\R}f\,\d P_n}\le K\epsilon\]
+First we choose continuity points \(a<b\) of~\(F_P\) such that \(F_P(a)\le\epsilon\) and \(F_P(b)\ge 1-\epsilon\), and we choose \(N_0>0\) such that for all \(n\ge N_0\), \(F_{P_n}(a)\le 2\epsilon\) and \(F_{P_n}(b)\ge 1-2\epsilon\). By uniform continuity of~\(f\) on~\([a,b]\), we can partition~\([a,b]\) as
+\[a=a_0<a_1<\cdots<a_k=b\]
+where the~\(a_i\) are continuity points of~\(F_P\) and
+\[\sup_{x,y\in(a_i,a_{i+1}]}\abs{f(x)-f(y)}\le\epsilon\]
+Define the step function
+\[h(x)=\sum_if(a_{i+1})\mult 1_{(a_i,a_{i+1}]}\]
+Then for all \(n\ge N_0\),
+\begin{align*}
+\bigabs{\int_{\R}f\,\d P-\int_{\R}h\,\d P}&\le\int_{\R}\abs{f-h}\,\d P\\
+	&=\int_{(a,b]}\abs{f-h}\,\d P+\int_{\comp{(a,b]}}\abs{f-h}\,\d P\\
+	&\le\epsilon+2M\epsilon
+\end{align*}
+Similarly
+\[\bigabs{\int_{\R}f\,\d P_n-\int_{\R}h\,\d P_n}\le\epsilon+4M\epsilon\]
+Finally
+\[\bigabs{\int_{\R}h\,\d P-\int_{\R}h\,\d P_n}\le M\sum_i\abs{F_P(a_{i+1})-F_{P_n}(a_{i+1})}+\abs{F_P(a_i)-F_{P_n}(a_i)}\]
+and we can choose \(N\ge N_0\) such that for all \(n\ge N\), the right-hand side is at most~\(\epsilon\). Putting it all together, we obtain that for all \(n\ge N\),
+\[\bigabs{\int_{\R}f\,\d P-\int_{\R}f\,\d P_n}\le 3\epsilon+6M\epsilon\qedhere\]
+\end{proof}
+\end{lecture}
+
+\begin{lecture}{November~4, 2024}
+Let \(P_N,P\) be probability distributions on~\(\R\). We return now to proving the fact that if \(\varphi_{P_N}\to\varphi_P\) pointwise, then \(P_N\tod P\). This is a corollary of a more general fact:
+\begin{thm:levycont}
+Let \(P_N\)~be probability distributions on~\(\R\). If
+\[\varphi(t)=\lim_{N\to\infty}\varphi_{P_N}(t)\]
+exists for all \(t\in\R\), and \(\varphi\)~is continuous at \(t=0\), then there exists a unique probability distribution~\(P\) on~\(\R\) with \(\varphi=\varphi_P\) and \(P_N\tod P\).
+\end{thm:levycont}
+\noindent In this theorem we already know that \(P\)~is uniquely determined if it exists, from the L\'evy inversion theorem. Before proving existence, we introduce a new notion.
+
+\begin{defn}
+A set~\(\C\) of probability distributions on~\(\R\) is called \emph{tight} if for all \(\epsilon>0\) there is a compact set \(K\subseteq\R\) such that for all \(P\in\C\), \(P(K)\ge 1-\epsilon\).
+\end{defn}
+
+\noindent Actually we have already encountered tightness in the following simple case:
+\begin{examp}
+If \(P\)~is a probability distribution on~\(\R\), then \(\{P\}\)~is tight.
+\end{examp}
+
+\begin{examp}
+If \(P_1,\ldots,P_N\) are probability distributions on~\(\R\), then \(\{P_1,\ldots,P_N\}\) is tight.
+\end{examp}
+
+\noindent Tightness is a form of compactness for probability distributions.
+\begin{thm:helly}
+Let \((P_n)\)~be a sequence of probability distributions on~\(\R\). If \(\{P_n\}\)~is tight, then there is a subsequence \((P_{n_k})\) with \(P_{n_k}\tod P\) for some probability distribution \(P\) on~\(\R\).
+\end{thm:helly}
+\begin{proof}
+By diagonalization. Write \(\Q=(r_n)\) and \(F_n=F_{P_n}\), where \(F_{P_n}\)~is the distribution function of~\(P_n\), then proceed in steps:
+\begin{enumerate}
+\item Consider the bounded sequence \((F_n(r_1))\) which has a convergent subsequence \((F_{n_{k,1}}(r_1))\).
+\item Consider the bounded sequence \((F_{n_{k,1}}(r_2))\) which has a convergent subsequence \((F_{n_{k,2}}(r_2))\). Note \((F_{n_{k,2}}(r_1))\)~is also convergent.
+\item[\(\vdots\)]
+\item[\(m+1\).] Given a subsequence \((n_{k,m})_{k=1}^{\infty}\) with \((F_{n_{k,m}}(r_i))\) convergent for all \(1\le i\le m\), consider the bounded sequence \((F_{n_{k,m}}(r_{m+1}))\) which has a convergent subsequence \((F_{n_{k,m+1}}(r_{m+1}))\).
+\item[\(\vdots\)]
+\end{enumerate}
+Now let \((n_k)\)~be the diagonal subsequence, so \((F_{n_k})\)~converges on~\(\Q\). Define~\(F\) on~\(\Q\) by \(F(t)=\lim_{k\to\infty}F_{n_k}(t)\) and extend~\(F\) to~\(\R\) by continuity. It follows from tightness that \(F\)~is a distribution function on~\(\R\), so \(F=F_P\) for some probability distribution~\(P\) on~\(\R\), and \(P_{n_k}\tod P\) since \(F_{n_k}(t)\to F(t)\) at points of continuity of~\(F\).
+\end{proof}
+
+\noindent We now prove the L\'evy continuity theorem.
+
+\begin{proof}
+Here is the outline:
+\begin{enumerate}
+\item We use the continuity of~\(\varphi\) at \(t=0\) to establish tightness of the~\(P_N\).
+\item For any given subsequence of the~\(P_N\), it follows from Helly that there exists a subsequence \(P_{n_k}\) with \(P_{n_k}\tod P\) for some~\(P\).
+\item It follows that \(\varphi_{P_{n_k}}\to\varphi_P=\varphi\) pointwise, so by the L\'evy inversion theorem \(P\)~is actually the same for all the subsequences, and hence \(P_N\tod P\).
+\end{enumerate}
+To establish tightness, we build another bridge between characteristic functions and probability distributions. First it follows from Fubini that for all \(T>0\),
+\[\frac{1}{2T}\int_{-T}^T\varphi_{P_N}(t)\,\d t=\int_{-\infty}^{\infty}\frac{\sin(Tx)}{Tx}\,\d P_N(x)\]
+Since the integrand on the right-hand side is bounded by~\(1\) for all~\(x\) and by \(1/(2TA)\) for \(\abs{x}>2A\) where \(A>0\) is arbitrary, we obtain
+\[\frac{1}{2T}\bigabs{\int_{-T}^T\varphi_{P_N}(t)\,\d t}\le P_N([-2A,2A])+\frac{1}{2TA}\bigl(1-P_N([-2A,2A])\bigr)\]
+Taking \(T=1/A\) and simplifying we obtain
+\[\boxed{P_N([-2A,2A])\ge A\bigabs{\int_{-1/A}^{1/A}\varphi_{P_N}(t)\,\d t}-1}\]
+This is the bridge. Now taking \(A=1/\delta\) for \(\delta>0\), we obtain
+\[P_N([-2/\delta,2/\delta])\ge\frac{1}{\delta}\bigabs{\int_{-\delta}^{\delta}\varphi_{P_N}(t)\,\d t}-1\to\frac{1}{\delta}\bigabs{\int_{-\delta}^{\delta}\varphi(t)\,\d t}-1\]
+by the DCT (or even the BCT) since \(\varphi_{P_N}\to\varphi\). But \(\varphi\)~is continuous at \(t=0\) where \(\varphi(0)=1\), so there is \(\delta>0\) such that \(\abs{\varphi(t)-1}<\epsilon/4\) if \(\abs{t}<\delta\), so \(\frac{1}{\delta}\int_{-\delta}^{\delta}\varphi(t)\,\d t\ge 2-\epsilon/2\). Now
+\[\frac{1}{\delta}\bigabs{\int_{-\delta}^{\delta}\varphi(t)\,\d t}\le\frac{1}{\delta}\bigabs{\int_{-\delta}^{\delta}\varphi_{P_N}(t)\,\d t}+\frac{1}{\delta}\int_{-\delta}^{\delta}\abs{\varphi(t)-\varphi_{P_N}(t)}\,\d t\]
+By the DCT (or BCT) again, we can choose~\(N\) large enough so that we always have
+\[\frac{1}{\delta}\int_{-\delta}^{\delta}\abs{\varphi(t)-\varphi_{P_N}(t)}\,\d t\le\frac{\epsilon}{2}\]
+It follows that
+\[\frac{1}{\delta}\bigabs{\int_{-\delta}^{\delta}\varphi_{P_N}(t)\,\d t}\ge\left(2-\frac{\epsilon}{2}\right)-\frac{\epsilon}{2}=2-\epsilon\]
+so
+\[P_N([-2/\delta,2/\delta])\ge(2-\epsilon)-1=1-\epsilon\]
+for \(N\)~large enough. Since finite sets of distribution functions are always tight, and the union of two tight sets is tight, it follows that the set of all~\(P_N\) is tight.
+\end{proof}
+\noindent L\'evy was interested in studying limiting behavior of random variables without finite first or second moments, when the LLN and~CLT do not apply. This leads to the theory of \emph{stable distributions}.
+
+We close with two results which are stronger than the~CLT.
+\begin{thm:berryesseen}
+Let \((X_i)_{i\ge1}\)~be real-valued random variables, independent and identically distributed with \(\E(X)=0\) and \(\var(X)=1\). Let
+\[S_N=X_1+\cdots+X_N\]
+Then
+\[\sup_x\bigabs{F_{S_N/\sqrt{N}}(x)-F_{\Normal(0,1)}(x)}\le\frac{C\,\E(\abs{X}^3)}{\sqrt{N}}\]
+\end{thm:berryesseen}
+\noindent This tells us that the distribution function of~\(S_N/\sqrt{N}\) converges to that of a normal distribution at a rate of about~\(1/\sqrt{N}\). In other words, it gives us an estimate of the rate of convergence in distribution in the~CLT.
+
+We know that \(S_N/N\to 0\) almost everywhere by the~SLLN, but it can be shown that \(S_N/\sqrt{N}\not\to 0\) almost everywhere. What is the order of growth of~\(S_N\)?
+
+\begin{thm:lil}
+In the above scenario,
+\[\limsup_{N\to\infty}\frac{S_N}{\sqrt{2N\log(\log N)}}=1\text{ a.e.}\]
+and
+\[\liminf_{N\to\infty}\frac{S_N}{\sqrt{2N\log(\log N)}}=-1\text{ a.e.}\]
+\end{thm:lil}
+\noindent This shows that \(S_N\in\Omega(\sqrt{N\log(\log N)})\).
+
+Note questions about \(P(S_N/N\ge x)\) are part of the theory of \emph{large deviations} which studies rare or extreme events. This has important applications in areas like insurance and risk management. Major contributions were made by Varadhan right here at NYU!
+\end{lecture}
+
+\begin{lecture}{November~20, 2024}
+We now move on to begin the study of Markov chains. A Markov chain is a type of stochastic process (random function) which models non-deterministic evolution in discrete time in a state space. We keep things simple by restricting attention to countable state spaces, and for intuition we often look at examples with finite state spaces.
+
+We have already seen examples of random evolution in discrete time:
+\begin{itemize}
+\item A sequence of independent and identically distributed random variables (for example, coin tosses).
+\item A sequence of sums (or averages) of such random variables.
+\end{itemize}
+\noindent In fact these are examples of Markov chains.
+
+\begin{defn}
+Let \((X_n)_{n\ge 0}\) be random variables on a probability space \((\Omega,\A,P)\) taking values in a countable space~\(\S\). If the \emph{Markov property}
+\[P(\underbrace{X_{n+1}=s}_{\text{future}}\given\underbrace{X_0=s_0,\ldots,X_{n-1}=s_{n-1}}_{\text{past}},\underbrace{X_n=s_n}_{\text{present}})=P(X_{n+1}=s\given X_n=s_n)\]
+holds for all \(n\ge 0\) and \(s_0,\ldots,s_n,s\in\S\) for which these probabilities are defined, then \((X_n)\)~is called a \emph{Markov chain (m.c.)}. The numbers \(n\)~are called \emph{times}. Time \(n=0\) is the \emph{initial} time. For a fixed time~\(n\), times \(m<n\) are in the \emph{past} and times \(m>n\) are in the \emph{future} while \(n\)~is the \emph{present} (relative to~\(n\)). The elements of~\(\S\) are called \emph{states}. A sequence of states at successive times is called a \emph{trajectory}.
+\end{defn}
+\noindent The Markov property says that the probability of the future conditioned on the past and the present is equal to the probability of the future conditioned on the present; in other words, we can forget the past. It is also possible to define Markov chains in uncountable state spaces~\(\S\) but this is harder.
+
+We further restrict attention to a special class of Markov chain.
+\begin{defn}
+A Markov chain \((X_n)_{n\ge 0}\) has a \emph{stationary transition probability} if there is a (possibly infinite) matrix~\(\Pi\) such that
+\[P(X_{n+1}=j\given X_n=i)=\Pi_{ij}\]
+for all \(n\ge 0\) and \(i,j\in\S\) for which this probability is defined. The matrix is called the \emph{transition probability matrix} or \emph{kernel}.
+\end{defn}
+\noindent In the following, a Markov chain will always have a stationary transition probability unless otherwise indicated. The kernel tells us the probability of going from one state to another at any time, and satisfies these basic properties:
+\begin{itemize}
+\item \(\Pi_{ij}\ge 0\) for all \(i,j\in\S\) (nonnegativity)
+\item \(\sum_{j\in\S}\Pi_{ij}=1\) for all \(i\in\S\) (rows sum to one)
+\end{itemize}
+\begin{exer}
+Verify these properties.
+\end{exer}
+
+\begin{defn}
+For a Markov chain~\((X_n)_{n\ge 0}\), the \emph{initial distribution} \(\mu^0\) is given by
+\[\mu^0_i=P(X_0=i)\qquad(i\in\S)\]
+More generally we write
+\[\mu^n_i=P(X_n=i)\qquad(i\in\S)\]
+for the distribution at time~\(n\).
+\end{defn}
+
+\noindent By the Markov property,
+\begin{align*}
+P(X_0=i_0,\ldots,X_n=i_n)&=P(X_n=i_n\given X_0=i_0,\ldots,X_{n-1}=i_{n-1})\mult P(X_0=i_0,\ldots,X_{n-1}=i_{n-1})\\
+	&=P(X_n=i_n\given X_{n-1}=i_{n-1})\mult P(X_0=i_0,\ldots,X_{n-1}=i_{n-1})\\
+	&=\Pi_{i_{n-1},i_n}\mult P(X_0=i_0,\ldots,X_{n-1}=i_{n-1})
+\end{align*}
+assuming that \(P(X_0=i_0,\ldots,X_{n-1}=i_{n-1})>0\), and the outer equality is trivially true if \(P(X_0=i_0,\ldots,X_{n-1}=i_{n-1})=0\). By induction on~\(n\), it follows that
+\[\boxed{P(X_0=i_0,\ldots,X_n=i_n)=\mu^0_{i_0}\mult\Pi_{i_0,i_1}\cdots\Pi_{i_{n-1},i_n}}\]
+This shows that the initial and transition probabilities completely determine all of the finite-dimensional probabilities of a Markov chain.
+
+\begin{defn}
+For a Markov chain~\((X_n)\), the \emph{\(n\)-step transition probability} is given by
+\[\Pi^{(n)}_{ij}=(\Pi^n)_{ij}\qquad(i,j\in\S)\]
+where \(\Pi^n\)~denotes the \(n\)-th matrix power of~\(\Pi\).
+
+\end{defn}
+\noindent By the above,
+\begin{align*}
+P(X_0=i,X_n=j)&=\sum_{i_1,\ldots,i_{n-1}\in\S}P(X_0=i,X_1=i_1,\ldots,X_{n-1}=i_{n-1},X_n=j)\\
+	&=\sum_{i_1,\ldots,i_{n-1}\in\S}\mu^0_i\mult\Pi_{ii_1}\cdots\Pi_{i_{n-1}j}\\
+	&=\mu^0_i\mult\Pi^{(n)}_{ij}
+\end{align*}
+so that
+\[\boxed{P(X_n=j\given X_0=i)=\Pi^{(n)}_{ij}}\]
+provided that \(\mu^0_i>0\). We also write the \(n\)-step transition probability as \(P_i(X_n=j)\) for convenience. By associativity of matrix multiplication,
+\[\boxed{\Pi^{(m+n)}=\Pi^{(m)}\Pi^{(n)}}\]
+This is the \emph{Chapman-Kolmogorov equation}. We also have
+\[\mu^n_j=\sum_{i\in\S}\mu^0_i\Pi^{(n)}_{ij}\]
+or if we view the \(\mu\)'s as row vectors,
+\[\boxed{\mu^n=\mu^0\Pi^n}\]
+These equations show that we can study Markov chains by studying powers of the transition matrix~\(\Pi\). This is simplified by studying the eigenvalues of~\(\Pi\), in particular the largest eigenvalue, using the Perron-Frobenius theorem from linear algebra (at least in the case of a finite state space).
+
+We now look at examples of Markov chains.
+\begin{examp}
+Let \((X_n)_{n\ge 0}\) be independent and identically distributed random variables taking values in the space~\(\S\). They form a Markov chain with initial distribution \(P_X\), and transition probabilities also given by~\(P_X\). Note the transition probabilities do not depend on the present state! If \(\S\)~is closed under addition and we define \(S_n=\sum_{i=0}^n X_i\), then \((S_n)_{n\ge 0}\)~is also a Markov chain.
+\end{examp}
+
+\begin{examp}
+Let \((X_n)_{n\ge 0}\) be random variables in~\(\Z\) with \(X_0=0\) and with transition probabilities
+\[P(X_{n+1}=i+1\given X_n=i)=\frac{1}{2}=P(X_{n+1}=i-1\given X_n=i)\]
+Equivalently for \(n\ge 1\) we can write \(X_n=\sum_{i=1}^n Y_i\) where \(P(Y=\pm 1)=1/2\). We can visualize the transition probabilities in a diagram:
+\begin{center}
+\includegraphics[width=2in]{figures/random_walk}
+\end{center}
+This is a \emph{(simple) random walk} on~\(\Z\). It is ``recurrent'' in that every integer will be visited infinitely many times. The limiting distribution is Gaussian, by the~CLT.
+\end{examp}
+
+\begin{examp}
+More generally we can define a random walk on~\(\Z^d\) (\(d\ge 1\)) with transition probabilities to neighboring points equal to~\(1/2^d\). Interestingly this is recurrent for \(d\le 2\) but ``transient'' (not recurrent) for \(d>2\).
+\end{examp}
+
+\begin{examp}
+More generally still, we can define a random walk on any discrete group~\(\S\) using transpositions, or cycles.
+\end{examp}
+
+\begin{examp}
+We can define a random walk on \(\S=\{0,\ldots,N\}\) with ``reflection'' at the boundary using the following transition probabilities:
+\begin{center}
+\includegraphics[width=2in]{figures/random_walk_reflection}
+\end{center}
+This is recurrent and the limiting distribution is uniform.
+\end{examp}
+
+\begin{examp}
+We can also define a random walk on \(\S=\{0,\ldots,N\}\) with ``absorption'' at the boundary using the following transition probabilities:
+\begin{center}
+\includegraphics[width=2in]{figures/random_walk_absorption}
+\end{center}
+This is transient in the interior and the limiting distribution is a weighted sum of Dirac masses at the boundary points. This random walk models the \emph{gambler's ruin} problem in which two gamblers with finite fortunes repeatedly play a game of chance and win or lose a dollar from the other with probability~\(1/2\) on each play. One of the gamblers will eventually go broke, and each gambler's probability of going broke depends on their initial fortune.
+\end{examp}
+\end{lecture}
+
+\begin{lecture}{November~25, 2024}
+We look at more examples of Markov chains, starting with more random walks.
+\begin{examp}
+Consider this random walk on~\(\Z\) with \(p,q,r\ge 0\) and \(p+q+r=1\):
+\begin{center}
+\includegraphics[width=2in]{figures/random_walk_pqr}
+\end{center}
+More specifically this is \((X_n)_{n\ge 0}\) with \(X_0=0\) and \(X_n=\sum_{i=1}^n Y_i\) for \(n\ge 1\) where
+\[P(Y=1)=p\quad P(Y=-1)=q\quad P(Y=0)=r\]
+Now \(\E(Y)=p-q\), so by~SLLN
+\[\frac{X_n}{n}\to p-q\quad\text{a.s.}\]
+or informally \(X_n\approx(p-q)n\). If \(p>q\) then \(X_n\to\infty\) and if \(p<q\) then \(X_n\to-\infty\); in either case \(X_n\)~is transient. If \(p=q\), then \(X_n=o(n)\) a.s. and by~CLT
+\[\frac{X_n}{\sqrt{n}}\tod\Normal(0,\sigma^2)\]
+In this case \(X_n\)~revisits \(0\) infinitely often.
+\end{examp}
+
+\begin{examp}
+Consider a random walk on a circle with \(p,q\ge 0\) and \(p+q=1\):
+\begin{center}
+\includegraphics[width=1.25in]{figures/random_walk_circle}
+\end{center}
+If \(p>q\), then the walk is recurrent in the clockwise direction (that is, points are revisited infinitely often in that direction), and if \(p<q\) then the walk is recurrent in the counterclockwise direction, while if \(p=q\) then the walk is also recurrent but not necessarily in one direction. The limiting distribution is uniform.
+\end{examp}
+
+\noindent We now look at different examples.
+
+\begin{examp}[Galton-Watson]
+Consider an initial population of people having children independently, where the number of children that each person has is given by the random variable~\(\xi\) with \(P(\xi=k)=p_k\) where \(p_k\ge 0\) and \(\sum p_k=1\). Let \(X_n\)~be the size of the \(n\)-th generation (not including people from prior generations). Then \(X_n\)~is a Markov chain.
+
+What is the probability of extinction? At what generation? The important value for answering this is \(m=\E(\xi)=\sum kp_k\), in particular whether \(m<1\) (subcritical), \(m>1\) (supercritical), or \(m=1\) (critical), since we expect \(X_n\approx m^n\) (if \(X_0=1\)).
+\end{examp}
+
+\begin{examp}
+Consider a server which processes items from a queue at a rate of one item per unit time, where the number of items added to the queue at time~\(n\) is given by the random variable~\(\xi_n\) with \(P(\xi=k)=p_k\) where \(p_k\ge 0\) and \(\sum p_k=1\). Let \(X_n\)~be the size of the queue at time~\(n\). Then \(X_n\)~is a Markov chain, and
+\[X_{n+1}=(X_n-1)^++\xi_{n+1}\]
+Does \(X_n\to\infty\)? If so, how fast? If not, do we reach equilibrium? If we do reach equilibrium, with what distribution? Again this depends on \(m=\E(\xi)\), in particular whether \(m>1\), \(m<1\), or \(m=1\).
+\end{examp}
+
+\begin{examp}
+Consider a differentiable function \(F:\R^n\to\R\) which is assumed to have a global minimum. One way to try to find this minimum is using a gradient descent algorithm which starts at a random point~\(x_0\) and then updates the point using the rule
+\[x_{n+1}=x_n-\delta\,\grad F(x_n)\]
+where \(\delta>0\) is a learning rate coefficient. This will only work if the function is nice (smooth, convex). In general there is a risk of getting stuck in a local minimum. One way to mitigate this risk is to introduce random ``noise'':
+\[x_{n+1}=x_n-\delta\,\grad F(x_n)+\eta_n\]
+This is called \emph{stochastic gradient descent} and can be viewed as a Markov chain.
+\end{examp}
+
+\begin{exer}
+For all of the examples of Markov chains that we have seen, determine the transition matrices.
+\end{exer}
+
+\end{lecture}
+
+\begin{lecture}{November~27, 2024}
+In the following, let \((X_n)_{n\ge 0}\) be a Markov chain in~\(\S\) with kernel~\(\Pi\).
+\begin{defn}
+A probability distribution \(\mu\) on~\(\S\) is called \emph{invariant} or \emph{stationary} (in relation to~\(\Pi\)) if \(\mu=\mu\Pi\).
+\end{defn}
+
+\begin{examp}
+If the Markov chain has invariant distribution \(\mu^0\), then \(\mu^n=\mu^0\) for all~\(n\).
+\begin{warn}
+In this example, invariance does not mean that the Markov chain does not change over time! It only means that the distribution does not change.
+\end{warn}
+\end{examp}
+
+\begin{quest}
+Do invariant distributions exist? Are they unique?
+\end{quest}
+\begin{ans}If \(\S\)~is finite, then the column vector consisting of \(1\)'s is a \emph{right} eigenvector of~\(\Pi\) with eigenvalue~\(1\), therefore \(\Pi\)~also has a \emph{left} eigenvector with eigenvalue~\(1\), which is just an invariant distribution. In general it need not be unique. However, later we will see a limit theorem which says that in nice cases, the distribution of a Markov chain converges to a unique invariant one over time. First we need to define what ``nice'' means.
+\end{ans}
+
+\begin{defn}
+For states \(i,j\in\S\), if there is \(n\ge 0\) such that \(\Pi^{(n)}_{ij}>0\), then \(j\)~is said to be \emph{accessible} from~\(i\) (in relation to~\(\Pi\)), written \(i\acc j\). If \(i\acc j\) and \(j\acc i\), then \(i\)~is said to \emph{communicate} with~\(j\) (in relation to~\(\Pi\)), written \(i\comm j\).
+\end{defn}
+\noindent Informally, \(i\acc j\) if there is a chance of the Markov chain going from~\(i\) to~\(j\) in a finite amount of time, and \(i\comm j\) if it may go in both directions.
+
+\begin{prop}
+Communication is an equivalence relation.
+\end{prop}
+\begin{proof}
+Reflexivity and symmetry are trivial, and transitivity follows from~CKE.
+\end{proof}
+
+\begin{defn}
+The kernel~\(\Pi\) is \emph{irreducible} if it has only one equivalence class of states under communication.
+\end{defn}
+
+\begin{examp}
+In the case of a random walk on \(\{0,\ldots,N\}\) (\(N\ge 2\)) with absorption at the boundary, there are three equivalence classes: \(\{0\}\), \(\{1,\ldots,N-1\}\), and \(\{N\}\). This is not irreducible.
+\end{examp}
+
+\begin{exer}
+Determine the equivalence classes in the other examples from earlier.
+\end{exer}
+
+\begin{defn}
+The \emph{period} of \(i\in\S\) under~\(\Pi\) is given by
+\[\pi(i)=\gcd\{\,n\mid\Pi^{(n)}_{ii}>0\,\}\]
+If \(\pi(i)=1\) for all \(i\in\S\), then \(\Pi\)~is \emph{aperiodic}.
+\end{defn}
+
+\begin{examp}
+In the case of a simple random walk on~\(\Z\), the period of every \(i\in\Z\) is~\(2\) since \(\{n\mid\Pi^{(n)}_{ii}>0\}=2\Z\).
+\end{examp}
+
+\begin{examp}
+In the case of a random walk on~\(\Z\) with transition probabilities \(p,q,r>0\), the chain is aperiodic.
+\end{examp}
+
+\begin{examp}
+In the case of a random walk on the circle \(\{0,\ldots,N\}\), the period of every element is~\(N+1\).
+\end{examp}
+
+\noindent These examples suggest the following:
+\begin{prop}
+Period is a class property: if \(i\comm j\), then \(\pi(i)=\pi(j)\).
+\end{prop}
+\begin{proof}
+If \(\Pi^{(m)}_{ij}>0\) and \(\Pi^{(n)}_{ji}>0\), then by~CKE
+\[\Pi^{(m+n)}_{ii}\ge\Pi^{(m)}_{ij}\Pi^{(n)}_{ji}>0\]
+so \(\pi(i)\divides m+n\). Similarly if \(\Pi^{(r)}_{jj}>0\), then \(\pi(i)\divides m+n+r\), so \(\pi(i)\divides r\) for any such~\(r\) and hence \(\pi(i)\divides\pi(j)\). By symmetry, \(\pi(j)\divides\pi(i)\) and hence \(\pi(i)=\pi(j)\).
+\end{proof}
+
+\noindent We now formally define the concepts of recurrence and transience which were seen informally in examples earlier.
+
+\begin{defn}
+The \emph{first hitting time} of \(i\in\S\) is given by
+\[T_i=\inf\{\,n\ge 1\mid X_n=i\,\}\]
+If \(X_0=i\), this is also called the \emph{first return time}, and \(i\)~is \emph{recurrent} if \(P_i(T_i<\infty)=1\), otherwise \(i\)~is \emph{transient}. We write \(\E_i\) for~\(\E\) when \(X_0=i\), and \(i\)~is \emph{positive recurrent} if \(\E_i(T_i)<\infty\).  The \emph{number of hits} of~\(i\) is given by
+\[N_i=\card{\{\,n\ge 1\mid X_n=i\,\}}\]
+\end{defn}
+\begin{warn}
+If a state is positive recurrent then it is recurrent, but the converse is false! For example consider a state which recurs over longer and longer time intervals.
+\end{warn}
+
+\noindent We can describe the distribution of~\(N_i\).
+\begin{prop}
+Assume that \(X_0=i\) and let \(p=P_i(T_i<\infty)\).
+\begin{itemize}
+\item If \(p=1\) (\(i\)~is recurrent), then \(N_i=\infty\) almost surely and \(\E_i(N_i)=\infty\).
+\item If \(p<1\) (\(i\)~is transient), then \(N_i\)~has a (shifted) geometric distribution with
+\[P_i(N_i=k)=p^k(1-p)\qquad\text{and}\qquad\E_i(N_i)=\frac{p}{1-p}\]
+\end{itemize}
+\end{prop}
+\noindent We omit the proof, which requires the \emph{strong Markov property} extending the usual Markov property to certain types of random times called \emph{stopping times} (informally, random times that can be determined from information about the past).
+
+\begin{cor}
+If \(X_0=i\), then \(i\)~is recurrent if and only if \(\sum_{n=1}^{\infty}\Pi^{(n)}_{ii}=\infty\).
+\end{cor}
+\begin{proof}
+Since \(N_i=\sum_n1_{X_n=i}\), by MCT
+\[\E_i(N_i)=\sum_n\E_i(1_{X_n=i})=\sum_n P_i(X_n=i)=\sum_n\Pi^{(n)}_{ii}\qedhere\]
+\end{proof}
+
+\begin{cor}
+Recurrence is a class property: if \(i\comm j\), then \(i\)~is recurrent if and only if \(j\)~is recurrent. Transience is therefore also a class property.
+\end{cor}
+\noindent We also omit the proof of this corollary, but the result is intuitive.
+\end{lecture}
+
+\begin{lecture}{December~2, 2024}
+We can finally state some limit theorems. As before, \((X_n)_{n\ge 0}\) is a Markov chain in~\(\S\) with kernel~\(\Pi\).
+
+\begin{thm:markovlim}
+Assume that \(\S\)~is finite. If \(\Pi\)~is irreducible, recurrent, and aperiodic, then there exists a unique invariant probability distribution \(\mu\) on~\(\S\) with
+\[\lim_{n\to\infty}\Pi^{(n)}_{ij}=\mu_j>0\]
+for all \(i,j\in\S\). In fact
+\[\mu_j=\frac{1}{\E_j(T_j)}\]
+\end{thm:markovlim}
+
+\noindent Note that the limit does not depend on the initial state! More generally:
+\begin{thm:markovlim}
+Assume that \(\S\)~is countable. If \(\Pi\)~is irreducible, positive recurrent, and aperiodic, then the same conclusion is true.
+\end{thm:markovlim}
+\noindent We omit the proofs of these theorems but we note that aperiodicity is only involved in the proof of convergence. It is possible to extend these results to the periodic case but we do not. We also note that these theorems do not tell us about the speed of convergence, which is also important.
+
+Finally we close on Markov chains with an ergodic theorem.
+\begin{defn}
+For \(i\in\S\), the number of hits of~\(i\) before time~\(n\) is given by
+\[N^{(n)}_i=\card{\{\,1\le m\le n\mid X_m=i\,\}}\]
+\end{defn}
+
+\begin{thm:markovergo}
+In the equilibrium theorems, almost surely
+\[\lim_{n\to\infty}\frac{1}{n}N^{(n)}_j=\mu_j\]
+for all \(j\in\S\).
+\end{thm:markovergo}
+\noindent This theorem says that the empirical average time spent at any state~\(j\) converges to the probability at equilibrium of being in state~\(j\).
+
+In general, ergodic theorems relate time averages for individual sample paths to spatial averages (that is, probabilistic expectations):
+\[\underbrace{\frac{1}{n}\sum_{m=1}^n f(X_m)}_{\text{time average}}\quad\tolong\quad\underbrace{\sum_{i\in\S}f(i)\mu_i}_{\text{spatial average}}\]
+We are seeing this phenomenon in the case of nicely behaved Markov chains, but it occurs in much more general settings (for example, with geodesics in Riemannian geometry, etc.).
+\end{lecture}
+
+\begin{lecture}{December~12, 2024}
+We now take a brief look at Brownian motion, another type of stochastic process.
+
+Brownian motion was first discovered in the 1800's by Brown, a Scottish botanist studying pollination in plants and observing the way that pollen particles moved in water. It was later studied by the French mathematician Bachelier in relation to the movement of stocks. Einstein also studied it in statistical physics. Kolmogorov, L\'evy, and Wiener made important contributions. Donsker (right here at NYU!) proved an important invariance principle which shows that Brownian motion exhibits a type of \emph{universality} like the normal distribution in the CLT.
+
+\begin{defn}
+Let \((\Omega,\A,P)\)~be a probability space and \(T\)~a set. A function \(X:\Omega\times T\to\R\) given by \((\omega,t)\mapsto X_t(\omega)\) such that \(X_t\)~is measurable for all~\(t\) is called a \emph{(real-valued) stochastic process}. The elements of~\(T\) are called \emph{times}.
+\end{defn}
+\noindent Informally, a stochastic process is just a random function of time. Time can take different forms including \(T=\N\) for \emph{discrete time}, and \(T=[0,\infty)\) or \(T=[0,1]\) for \emph{continuous time}.
+
+\begin{examp}
+Markov chains are stochastic processes with \(T=\N\) and \(\S\subseteq\R\).
+\end{examp}
+
+\noindent We can make the function space~\(\R^T\) into a probability space and ask questions about the distribution of \(X_{(-)}\) in~\(\R^T\)---that is, about
+\[P_{X_{(-)}}(C)=P(\{\,\omega\in\Omega\mid X_{(-)}(\omega)\in C\,\})\]
+For example in finance, what is the probability that the balance of an investment account reaches a retirement goal over time?
+
+If \(t_1<\cdots< t_n\in T\), the distribution of~\((X_{t_1},\ldots,X_{t_n})\) is called a \emph{marginal} or \emph{finite-time} distribution of the stochastic process.
+\begin{prop}
+A stochastic process is determined by its marginal distributions.
+\end{prop}
+
+\noindent We now outline the basic properties of Brownian motion~\(B_t\) on \(T=[0,\infty)\):
+\begin{itemize}
+\item \emph{Stochastic process:} Brownian motion is a stochastic process.
+\item \emph{Independent increments}: for all \(t_1<\cdots<t_n\in T\),
+\[B_{t_1},B_{t_2}-B_{t_1},\ldots,B_{t_n}-B_{t_{n-1}}\]
+are independent.
+\item\emph{Gaussian process}: the marginal distributions are (multivariate) Gaussian and centered.
+
+If \(s<t\in T\), then \(B_t-B_s\in\Normal(0,t-s)\), so in particular if \(B_0=0\) then \(B_t\in\Normal(0,t)\).
+\begin{warn}
+Variance is proportional to time! Change is proportional to the square root of time! There is no velocity at any point! This is crazy!
+\end{warn}
+If \(s<t\in T\), then
+\[\cov(B_s,B_t)=\E(B_sB_t)=\E(B_s(B_t-B_s))+\E(B_s^2)=0+s=s\]
+In other words for arbitrary \(s,t\in T\), \(\cov(B_s,B_t)=s\meet t\). The distribution of Brownian motion is uniquely determined by this, given that the marginals are Gaussian centered. It is called \emph{Wiener measure} and its existence was proved by Wiener, Kolmogorov, and L\'evy.
+\item \emph{Continuity:} Almost surely \(t\mapsto B_t\) is continuous, so Brownian motion is not too bad despite there being no velocity at any point.
+\item \emph{Translation invariance:} \(U_t=B_{t+s}-B_s\) is also Brownian motion, so Brownian motion ``looks the same over time''.
+\item \emph{Scale invariance:} \(U_t=cB_{t/c^2}\) is also Brownian motion for all \(c>0\), so Brownian motion ``looks the same at all scales'' (with scaled clock speed).
+\item \emph{Time reversal:} \(U_t=tB_{1/t}\) is also Brownian motion, so for Brownian motion ``local and global behavior look the same''.
+\item \emph{Markov process:} \((B_{t+s}-B_s)_{t\ge 0}\) is independent of the past.
+\end{itemize}
+
+\noindent Finally we state Donsker's invariance principle:
+\begin{thm:donsker}
+Let \((X_i)_{i\ge1}\)~be real-valued random variables which are independent and identically distributed with \(\E(X)=0\) and \(\var(X)=1\). Let
+\[S_n=X_1+\cdots+X_n\]
+and
+\[S_t=S_{\floor{t}}+(t-\floor{t})X_{\floor{t}+1}\qquad(t\ge 0)\]
+and
+\[S^{(n)}_t=\frac{1}{\sqrt{n}}S_{nt}\qquad(t\in[0,1])\]
+Then
+\[S^{(n)}_{[0,1]}\tod B_{[0,1]}\]
+\end{thm:donsker}
+\noindent Informally, the invariance principle says that the distribution of the ``partial sum'' trajectory always converges to Brownian motion. Note here \(S^{(n)}\in C([0,1],\R)\), so we are talking about a distribution on~\(C([0,1],\R)\). The fact that \(S^{(n)}_1\tod B_1\) is just the~CLT.
+\end{lecture}
+
+\newpage
+\section*{Distributions}
+For reference we list properties of some classical distributions.
+\begin{center}
+\begin{tabular}{|l|c|c|c|}
+\hline
+\textbf{Name}&\textbf{Distribution}&\textbf{Mean}&\textbf{Variance}\\
+\hline
+\(\Bernoulli(p)\)&\((1-p)\delta_0+p\delta_1\)&\(p\)&\(p(1-p)\)\\
+\(\Binomial(n,p)\)&\(\sum_{k=0}^n\binom{n}{k}p^k(1-p)^{n-k}\delta_k\)&\(np\)&\(np(1-p)\)\\
+\(\Poisson(\lambda)\)&\(\sum_{k=0}^{\infty}e^{-\lambda}\frac{\lambda^k}{k!}\delta_k\)&\(\lambda\)&\(\lambda\)\\
+\(\Geometric(p)\)&\(\sum_{k=1}^{\infty}(1-p)^{k-1}p^k\delta_k\)&\(\frac{1}{p}\)&\(\frac{1-p}{p^2}\)\\
+\(\Uniform([a,b])\)&\(\int\frac{1}{b-a}\mult1_{[a,b]}\)&\(\frac{a+b}{2}\)&\(\frac{(b-a)^2}{12}\)\\
+\(\Exponential(\lambda)\)&\(\int\lambda e^{-\lambda x}\mult1_{x\ge 0}\)&\(\frac{1}{\lambda}\)&\(\frac{1}{\lambda^2}\)\\
+\(\Normal(\mu,\sigma)\)&\(\int\frac{1}{\sqrt{2\pi\sigma^2}}e^{-(x-\mu)^2/2\sigma^2}\)&\(\mu\)&\(\sigma^2\)\\
+\(\Cauchy\)&\(\int 1/(\pi(1+x^2))\)&Undefined&Undefined\\
+\hline
+\end{tabular}
+\end{center}
+
+\begin{thebibliography}{0}
+\bibitem{bartle} Bartle, R.~G. \textit{The Elements of Integration.} 1966.
+\bibitem{chung} Chung, K.~L. \textit{A Course in Probability Theory}, 2nd~ed. 1974.
+\bibitem{jacod} Jacod, J. and P.~Protter. \textit{Probability Essentials}, 2nd~ed. 2004.
+\bibitem{legall} Le~Gall, J.-F. \textit{Measure Theory, Probability, and Stochastic Processes.} 2022.
+\bibitem{varadhan} Varadhan, S.~R.~S. \textit{Probability Theory.} 2001.
+\bibitem{walsh} Walsh, J.~B. \textit{Knowing the Odds: An Introduction to Probability.} 2012.
+\end{thebibliography}
+
+\end{document}
